@@ -23,6 +23,7 @@ export type Database = {
           role: string
           username: string
         }
+        ComputedFields: never
         Insert: {
           can_edit?: boolean
           created_at?: string
@@ -54,6 +55,7 @@ export type Database = {
           updated_at: string
           uploaded_by: string | null
         }
+        ComputedFields: never
         Insert: {
           academic_year: string
           created_at?: string
@@ -92,6 +94,7 @@ export type Database = {
           student_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           academic_year: string
           attendance_date: string
@@ -142,6 +145,7 @@ export type Database = {
           total_score: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           academic_year: string
           assessed_by?: string | null
@@ -192,6 +196,7 @@ export type Database = {
           updated_at: string
           year: number
         }
+        ComputedFields: never
         Insert: {
           academic_year: string
           created_at?: string
@@ -235,6 +240,7 @@ export type Database = {
           updated_by: string | null
           value: string
         }
+        ComputedFields: never
         Insert: {
           key: string
           updated_at?: string
@@ -261,6 +267,7 @@ export type Database = {
           updated_at: string
           weight_kg: number | null
         }
+        ComputedFields: never
         Insert: {
           academic_year: string
           created_at?: string
@@ -308,6 +315,7 @@ export type Database = {
           teacher_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           academic_year: string
           created_at?: string
@@ -387,6 +395,7 @@ export type Database = {
           titleTh: string | null
           updatedAt: string | null
         }
+        ComputedFields: never
         Insert: {
           academicYear?: string | null
           birthDate?: string | null
@@ -476,6 +485,7 @@ export type Database = {
           scoutLevel: string | null
           updatedAt: string | null
         }
+        ComputedFields: never
         Insert: {
           academicYear?: string | null
           appointmentDate?: string | null
@@ -523,7 +533,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      get_current_user_role: { Args: never; Returns: string }
+      get_current_user_role: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       get_student_health_details: {
         Args: { p_academic_year: string; p_grade?: string; p_month?: number }
         Returns: {
