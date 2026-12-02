@@ -1,19 +1,73 @@
 
-import * as XLSX from 'xlsx';
+import * as XLSX from 'xlsx-js-style';
 import { saveAs } from 'file-saver';
 import { toast } from "@/components/ui/use-toast";
 import type { Student, ReportOptions } from '@/types/student';
-import { getReportColumns } from '@/utils/studentReportUtils';
+import { calculateAge, formatAddress, formatBirthDate, getReportColumns } from '@/utils/studentReportUtils';
+
+const studentReportBorder = {
+  top: { style: 'thin', color: { rgb: '000000' } },
+  bottom: { style: 'thin', color: { rgb: '000000' } },
+  left: { style: 'thin', color: { rgb: '000000' } },
+  right: { style: 'thin', color: { rgb: '000000' } },
+};
+
+type StudentReportField = keyof ReportOptions['additionalFields'];
+
+const getStudentRow = (student: Student, index: number, reportOptions: ReportOptions): (string | number)[] => {
+  const row: (string | number)[] = [
+    index + 1,
+    String(student.studentId ?? ''),
+    `${student.titleTh || ''}${student.firstNameTh || ''} ${student.lastNameTh || ''}`.trim(),
+  ];
+
+  if (reportOptions.reportType === '3') return [...row, '', '', '', ''];
+
+  const fieldOrder: StudentReportField[] = reportOptions.reportType === '2'
+    ? ['gender', 'citizenId', 'signature', 'timeIn', 'signature2', 'timeOut', 'guardianSignature', 'phone', 'gradeLevel', 'address', 'age', 'birthDate']
+    : ['gender', 'citizenId', 'signature', 'signature2', 'guardianSignature', 'timeIn', 'timeOut', 'phone', 'gradeLevel', 'address', 'age', 'birthDate'];
+
+  fieldOrder.forEach((field) => {
+    if (!reportOptions.additionalFields[field]) return;
+    switch (field) {
+      case 'gender':
+        row.push(student.gender === 'ชาย' || student.gender === 'ช' ? 'ช' : student.gender === 'หญิง' || student.gender === 'ญ' ? 'ญ' : '');
+        break;
+      case 'citizenId': row.push(student.citizenId || ''); break;
+      case 'phone': row.push(student.guardianPhone || ''); break;
+      case 'gradeLevel': row.push(student.grade || ''); break;
+      case 'address': row.push(formatAddress(student)); break;
+      case 'age': row.push(calculateAge(student.birthDate)); break;
+      case 'birthDate': row.push(formatBirthDate(student.birthDate)); break;
+      default: row.push('');
+    }
+  });
+
+  for (let customIndex = 0; customIndex < Math.max(0, reportOptions.customColumns || 0); customIndex++) row.push('');
+  if (reportOptions.additionalFields.note) row.push('');
+  return row;
+};
+
+const getClassYearLine = (reportOptions: ReportOptions, classLevel = reportOptions.classLevel): string => {
+  const classText = classLevel === 'all' ? 'ทุกระดับชั้น' : `ระดับชั้น ${classLevel}`;
+  const semesterText = reportOptions.semester === 'all' ? 'ทุกภาคเรียน' : `ภาคเรียนที่ ${reportOptions.semester}`;
+  return `${classText} ${semesterText} ปีการศึกษา ${reportOptions.academicYear}`;
+};
+
+const getGenderCounts = (students: Student[]) => ({
+  maleCount: students.filter(student => student.gender === 'ชาย' || student.gender === 'ช').length,
+  femaleCount: students.filter(student => student.gender === 'หญิง' || student.gender === 'ญ').length,
+});
 
 export const generateStudentExcel = (filteredStudents: Student[], reportOptions: ReportOptions) => {
   // Define styles
-  const borderAll = { top: { style: "thin" }, bottom: { style: "thin" }, left: { style: "thin" }, right: { style: "thin" } };
-  const titleStyle = { font: { name: 'Sarabun', sz: 14, bold: true }, alignment: { horizontal: "center", vertical: "center" } };
-  const subtitleStyle = { font: { name: 'Sarabun', sz: 12 }, alignment: { horizontal: "center", vertical: "center" } };
-  const summaryStyle = { font: { name: 'Sarabun', sz: 11 } };
-  const tableHeaderStyle = { font: { name: 'Sarabun', sz: 11, bold: true }, border: borderAll, alignment: { horizontal: "center", vertical: "center" } };
-  const cellStyle = { font: { name: 'Sarabun', sz: 11 }, border: borderAll };
-  const cellCenterStyle = { ...cellStyle, alignment: { horizontal: "center" } };
+  const borderAll = studentReportBorder;
+  const titleStyle = { font: { name: 'TH SarabunPSK', sz: 16, bold: true }, alignment: { horizontal: 'center', vertical: 'center' } };
+  const subtitleStyle = { font: { name: 'TH SarabunPSK', sz: 14 }, alignment: { horizontal: 'center', vertical: 'center' } };
+  const summaryStyle = { font: { name: 'TH SarabunPSK', sz: 12, bold: true }, alignment: { vertical: 'center' } };
+  const tableHeaderStyle = { font: { name: 'TH SarabunPSK', sz: 12, bold: true }, fill: { patternType: 'solid', fgColor: { rgb: 'E8EEF2' } }, border: borderAll, alignment: { horizontal: 'center', vertical: 'center', wrapText: true } };
+  const cellStyle = { font: { name: 'TH SarabunPSK', sz: 12 }, border: borderAll, alignment: { vertical: 'center', wrapText: true } };
+  const cellCenterStyle = { ...cellStyle, alignment: { horizontal: 'center', vertical: 'center', wrapText: true } };
 
   // Create worksheet
   const ws = XLSX.utils.aoa_to_sheet([]);
@@ -33,13 +87,13 @@ export const generateStudentExcel = (filteredStudents: Student[], reportOptions:
       mainHeader.push([reportOptions.customColumn2]);
     }
     
-    mainHeader.push([`${reportOptions.classLevel === 'all' ? 'ทุกระดับชั้น' : `ระดับชั้น ${reportOptions.classLevel}`} ปีการศึกษา ${reportOptions.academicYear}`]);
+    mainHeader.push([getClassYearLine(reportOptions)]);
   } else if (reportOptions.reportType === '2') {
     // For meeting registration form, use new text
     mainHeader = [
       ['แบบลงทะเบียนโครงการยกระดับผลสัมฤทธิ์ทางการเรียนรู้'],
       ['โรงเรียนบ้านดอนมูล'],
-      [`${reportOptions.classLevel === 'all' ? 'ทุกระดับชั้น' : `ระดับชั้น ${reportOptions.classLevel}`} ปีการศึกษา ${reportOptions.academicYear}`]
+      [getClassYearLine(reportOptions)]
     ];
   } else {
     // For other report types, use standard headers
@@ -47,7 +101,7 @@ export const generateStudentExcel = (filteredStudents: Student[], reportOptions:
       
     mainHeader = [
       [reportTitle],
-      [`${reportOptions.classLevel === 'all' ? 'ทุกระดับชั้น' : `ระดับชั้น ${reportOptions.classLevel}`} ปีการศึกษา ${reportOptions.academicYear}`]
+      [getClassYearLine(reportOptions)]
     ];
   }
   
@@ -59,7 +113,7 @@ export const generateStudentExcel = (filteredStudents: Student[], reportOptions:
     if (ws[cellRef]) {
       if (reportOptions.reportType === '3' && rowIndex === 1) {
         // For type 3, make second header normal weight
-        ws[cellRef].s = { font: { name: 'Sarabun', sz: 14 }, alignment: { horizontal: "center", vertical: "center" } };
+        ws[cellRef].s = { font: { name: 'TH SarabunPSK', sz: 14 }, alignment: { horizontal: 'center', vertical: 'center' } };
       } else {
         ws[cellRef].s = rowIndex === 0 ? titleStyle : subtitleStyle;
       }
@@ -67,8 +121,7 @@ export const generateStudentExcel = (filteredStudents: Student[], reportOptions:
   });
   
   // Summary
-  const maleCount = filteredStudents.filter(s => s.gender === 'ชาย').length;
-  const femaleCount = filteredStudents.filter(s => s.gender === 'หญิง').length;
+  const { maleCount, femaleCount } = getGenderCounts(filteredStudents);
   const totalCount = filteredStudents.length;
   const summaryData = [[`จำนวนเพศชาย ${maleCount} คน`, `เพศหญิง ${femaleCount} คน`, `รวม ${totalCount} คน`]];
   const summaryRow = mainHeader.length + 2;
@@ -89,46 +142,21 @@ export const generateStudentExcel = (filteredStudents: Student[], reportOptions:
   });
   
   // Table Data
-  const tableData = filteredStudents.map((student, index) => {
-    const baseRow: (string | number)[] = [
-      index + 1,
-      student.studentId,
-      `${student.titleTh || ''}${student.firstNameTh} ${student.lastNameTh}`,
-    ];
-
-    if (reportOptions.reportType === '3') {
-      // For type 3, add the four fixed columns: signature, time in, time out, notes
-      return [...baseRow, '', '', '', ''];
-    }
-
-    // For other report types, use existing logic
-    if (reportOptions.additionalFields.gender) baseRow.push(student.gender === 'ชาย' ? 'ช' : 'ญ');
-    if (reportOptions.additionalFields.citizenId) baseRow.push(student.citizenId);
-    if (reportOptions.additionalFields.signature) baseRow.push('');
-    if (reportOptions.additionalFields.signature2) baseRow.push('');
-    if (reportOptions.additionalFields.guardianSignature) baseRow.push('');
-    if (reportOptions.additionalFields.timeIn) baseRow.push('');
-    if (reportOptions.additionalFields.timeOut) baseRow.push('');
-    if (reportOptions.additionalFields.phone) baseRow.push(student.guardianPhone || '');
-    for (let i = 0; i < (reportOptions.customColumns || 0); i++) { baseRow.push(''); }
-    if (reportOptions.additionalFields.note) baseRow.push('');
-    return baseRow;
-  });
+  const tableData = filteredStudents.map((student, index) => getStudentRow(student, index, reportOptions));
 
   const tableDataStartRow = tableHeaderRow + 1;
   XLSX.utils.sheet_add_aoa(ws, tableData, { origin: `A${tableDataStartRow}` });
   
   // Center-aligned columns
-  const centeredColumns = ['ลำดับที่', 'รหัสนักเรียน', 'เพศ', 'เลขบัตรประจำตัวประชาชน', 'เบอร์โทร'];
+  const centeredColumns = ['ลำดับที่', 'รหัสนักเรียน', 'เพศ', 'เลขบัตรประจำตัวประชาชน', 'เบอร์โทร', 'ระดับชั้น', 'อายุ', 'วันเดือนปีเกิด', 'ลายมือชื่อ', 'ลายเซ็นผู้ปกครอง', 'เวลามา', 'เวลากลับ'];
   const centeredColIndices = allColumns.map((col, i) => centeredColumns.includes(col) ? i : -1).filter(i => i !== -1);
 
   // Apply styles to table data
   tableData.forEach((row, rowIndex) => {
-    row.forEach((_, colIndex) => {
+    allColumns.forEach((_, colIndex) => {
       const cellRef = XLSX.utils.encode_cell({c: colIndex, r: tableDataStartRow - 1 + rowIndex});
-      if (ws[cellRef]) {
-          ws[cellRef].s = centeredColIndices.includes(colIndex) ? cellCenterStyle : cellStyle;
-      }
+      if (!ws[cellRef]) ws[cellRef] = { t: 's', v: '' };
+      ws[cellRef].s = centeredColIndices.includes(colIndex) ? cellCenterStyle : cellStyle;
     });
   });
 
@@ -181,7 +209,11 @@ export const generateStudentExcel = (filteredStudents: Student[], reportOptions:
       if (reportOptions.additionalFields.guardianSignature) colWidths.push({ wch: 16 }); // ลายมือชื่อผู้ปกครอง
       if (reportOptions.additionalFields.timeIn) colWidths.push({ wch: 12 }); // เวลามา - compact
     if (reportOptions.additionalFields.timeOut) colWidths.push({ wch: 12 }); // เวลากลับ - compact
-    if (reportOptions.additionalFields.phone) colWidths.push({ wch: 14 }); // เบอร์โทร
+      if (reportOptions.additionalFields.phone) colWidths.push({ wch: 16 }); // เบอร์โทร
+      if (reportOptions.additionalFields.gradeLevel) colWidths.push({ wch: 10 });
+      if (reportOptions.additionalFields.address) colWidths.push({ wch: 42 });
+      if (reportOptions.additionalFields.age) colWidths.push({ wch: 23 });
+      if (reportOptions.additionalFields.birthDate) colWidths.push({ wch: 18 });
     
     // Custom columns with calculated width (about 1 inch each)
     for (let i = 0; i < customColumnCount; i++) {
@@ -195,6 +227,8 @@ export const generateStudentExcel = (filteredStudents: Student[], reportOptions:
 
   // Set row heights for headers
   ws['!rows'] = Array(mainHeader.length).fill({ hpt: 20 });
+  ws['!rows'][summaryRow - 1] = { hpt: 20 };
+  ws['!rows'][tableHeaderRow - 1] = { hpt: 32 };
   
   // Generate file
   const wb = XLSX.utils.book_new();
@@ -232,14 +266,13 @@ export const generateStudentExcelPaginated = (filteredStudents: Student[], repor
   // Create workbook
   const wb = XLSX.utils.book_new();
 
-  // Define styles (same as original)
-  const borderAll = { top: { style: "thin" }, bottom: { style: "thin" }, left: { style: "thin" }, right: { style: "thin" } };
-  const titleStyle = { font: { name: 'Sarabun', sz: 14, bold: true }, alignment: { horizontal: "center", vertical: "center" } };
-  const subtitleStyle = { font: { name: 'Sarabun', sz: 12 }, alignment: { horizontal: "center", vertical: "center" } };
-  const summaryStyle = { font: { name: 'Sarabun', sz: 11 } };
-  const tableHeaderStyle = { font: { name: 'Sarabun', sz: 11, bold: true }, border: borderAll, alignment: { horizontal: "center", vertical: "center" } };
-  const cellStyle = { font: { name: 'Sarabun', sz: 11 }, border: borderAll };
-  const cellCenterStyle = { ...cellStyle, alignment: { horizontal: "center" } };
+  const borderAll = studentReportBorder;
+  const titleStyle = { font: { name: 'TH SarabunPSK', sz: 16, bold: true }, alignment: { horizontal: 'center', vertical: 'center' } };
+  const subtitleStyle = { font: { name: 'TH SarabunPSK', sz: 14 }, alignment: { horizontal: 'center', vertical: 'center' } };
+  const summaryStyle = { font: { name: 'TH SarabunPSK', sz: 12, bold: true }, alignment: { vertical: 'center' } };
+  const tableHeaderStyle = { font: { name: 'TH SarabunPSK', sz: 12, bold: true }, fill: { patternType: 'solid', fgColor: { rgb: 'E8EEF2' } }, border: borderAll, alignment: { horizontal: 'center', vertical: 'center', wrapText: true } };
+  const cellStyle = { font: { name: 'TH SarabunPSK', sz: 12 }, border: borderAll, alignment: { vertical: 'center', wrapText: true } };
+  const cellCenterStyle = { ...cellStyle, alignment: { horizontal: 'center', vertical: 'center', wrapText: true } };
 
   // Create a sheet for each grade
   sortedGrades.forEach((grade) => {
@@ -269,18 +302,18 @@ export const generateStudentExcelPaginated = (filteredStudents: Student[], repor
       if (reportOptions.customColumn2?.trim()) {
         mainHeader.push([reportOptions.customColumn2]);
       }
-      mainHeader.push([`ระดับชั้น ${grade} ปีการศึกษา ${reportOptions.academicYear}`]);
+      mainHeader.push([getClassYearLine(reportOptions, grade)]);
     } else if (reportOptions.reportType === '2') {
       mainHeader = [
         ['แบบลงทะเบียนโครงการยกระดับผลสัมฤทธิ์ทางการเรียนรู้'],
         ['โรงเรียนบ้านดอนมูล'],
-        [`ระดับชั้น ${grade} ปีการศึกษา ${reportOptions.academicYear}`]
+        [getClassYearLine(reportOptions, grade)]
       ];
     } else {
       const reportTitle = 'รายชื่อนักเรียนโรงเรียนบ้านดอนมูล';
       mainHeader = [
         [reportTitle],
-        [`ระดับชั้น ${grade} ปีการศึกษา ${reportOptions.academicYear}`]
+        [getClassYearLine(reportOptions, grade)]
       ];
     }
     
@@ -291,7 +324,7 @@ export const generateStudentExcelPaginated = (filteredStudents: Student[], repor
       const cellRef = XLSX.utils.encode_cell({c: 0, r: rowIndex});
       if (ws[cellRef]) {
         if (reportOptions.reportType === '3' && rowIndex === 1) {
-          ws[cellRef].s = { font: { name: 'Sarabun', sz: 14 }, alignment: { horizontal: "center", vertical: "center" } };
+            ws[cellRef].s = { font: { name: 'TH SarabunPSK', sz: 14 }, alignment: { horizontal: 'center', vertical: 'center' } };
         } else {
           ws[cellRef].s = rowIndex === 0 ? titleStyle : subtitleStyle;
         }
@@ -299,8 +332,7 @@ export const generateStudentExcelPaginated = (filteredStudents: Student[], repor
     });
     
     // Summary
-    const maleCount = gradeStudents.filter(s => s.gender === 'ชาย').length;
-    const femaleCount = gradeStudents.filter(s => s.gender === 'หญิง').length;
+    const { maleCount, femaleCount } = getGenderCounts(gradeStudents);
     const totalCount = gradeStudents.length;
     const summaryData = [[`จำนวนเพศชาย ${maleCount} คน`, `เพศหญิง ${femaleCount} คน`, `รวม ${totalCount} คน`]];
     const summaryRow = mainHeader.length + 2;
@@ -321,44 +353,21 @@ export const generateStudentExcelPaginated = (filteredStudents: Student[], repor
     });
     
     // Table Data
-    const tableData = gradeStudents.map((student, index) => {
-      const baseRow: (string | number)[] = [
-        index + 1,
-        student.studentId,
-        `${student.titleTh || ''}${student.firstNameTh} ${student.lastNameTh}`,
-      ];
-
-      if (reportOptions.reportType === '3') {
-        return [...baseRow, '', '', '', ''];
-      }
-
-      if (reportOptions.additionalFields.gender) baseRow.push(student.gender === 'ชาย' ? 'ช' : 'ญ');
-      if (reportOptions.additionalFields.citizenId) baseRow.push(student.citizenId);
-      if (reportOptions.additionalFields.signature) baseRow.push('');
-      if (reportOptions.additionalFields.signature2) baseRow.push('');
-      if (reportOptions.additionalFields.guardianSignature) baseRow.push('');
-      if (reportOptions.additionalFields.timeIn) baseRow.push('');
-      if (reportOptions.additionalFields.timeOut) baseRow.push('');
-      if (reportOptions.additionalFields.phone) baseRow.push(student.guardianPhone || '');
-      for (let i = 0; i < (reportOptions.customColumns || 0); i++) { baseRow.push(''); }
-      if (reportOptions.additionalFields.note) baseRow.push('');
-      return baseRow;
-    });
+    const tableData = gradeStudents.map((student, index) => getStudentRow(student, index, reportOptions));
 
     const tableDataStartRow = tableHeaderRow + 1;
     XLSX.utils.sheet_add_aoa(ws, tableData, { origin: `A${tableDataStartRow}` });
     
     // Center-aligned columns
-    const centeredColumns = ['ลำดับที่', 'รหัสนักเรียน', 'เพศ', 'เลขบัตรประจำตัวประชาชน', 'เบอร์โทร'];
+    const centeredColumns = ['ลำดับที่', 'รหัสนักเรียน', 'เพศ', 'เลขบัตรประจำตัวประชาชน', 'เบอร์โทร', 'ระดับชั้น', 'อายุ', 'วันเดือนปีเกิด', 'ลายมือชื่อ', 'ลายเซ็นผู้ปกครอง', 'เวลามา', 'เวลากลับ'];
     const centeredColIndices = allColumns.map((col, i) => centeredColumns.includes(col) ? i : -1).filter(i => i !== -1);
 
     // Apply styles to table data
     tableData.forEach((row, rowIndex) => {
-      row.forEach((_, colIndex) => {
+      allColumns.forEach((_, colIndex) => {
         const cellRef = XLSX.utils.encode_cell({c: colIndex, r: tableDataStartRow - 1 + rowIndex});
-        if (ws[cellRef]) {
-            ws[cellRef].s = centeredColIndices.includes(colIndex) ? cellCenterStyle : cellStyle;
-        }
+        if (!ws[cellRef]) ws[cellRef] = { t: 's', v: '' };
+        ws[cellRef].s = centeredColIndices.includes(colIndex) ? cellCenterStyle : cellStyle;
       });
     });
 
@@ -407,7 +416,11 @@ export const generateStudentExcelPaginated = (filteredStudents: Student[], repor
       if (reportOptions.additionalFields.guardianSignature) colWidths.push({ wch: 16 });
       if (reportOptions.additionalFields.timeIn) colWidths.push({ wch: 12 });
       if (reportOptions.additionalFields.timeOut) colWidths.push({ wch: 12 });
-      if (reportOptions.additionalFields.phone) colWidths.push({ wch: 14 });
+      if (reportOptions.additionalFields.phone) colWidths.push({ wch: 16 });
+      if (reportOptions.additionalFields.gradeLevel) colWidths.push({ wch: 10 });
+      if (reportOptions.additionalFields.address) colWidths.push({ wch: 42 });
+      if (reportOptions.additionalFields.age) colWidths.push({ wch: 23 });
+      if (reportOptions.additionalFields.birthDate) colWidths.push({ wch: 18 });
       
       for (let i = 0; i < customColumnCount; i++) {
         colWidths.push({ wch: customColumnWidth });
@@ -420,6 +433,8 @@ export const generateStudentExcelPaginated = (filteredStudents: Student[], repor
 
     // Set row heights for headers
     ws['!rows'] = Array(mainHeader.length).fill({ hpt: 20 });
+    ws['!rows'][summaryRow - 1] = { hpt: 20 };
+    ws['!rows'][tableHeaderRow - 1] = { hpt: 32 };
     
     // Add sheet to workbook
     XLSX.utils.book_append_sheet(wb, ws, grade);
