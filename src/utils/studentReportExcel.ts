@@ -196,10 +196,10 @@ export const generateStudentExcel = (filteredStudents: Student[], reportOptions:
   
   if (reportOptions.reportType === '3') {
     // For type 3, add widths for the fixed columns
-    colWidths.push({ wch: 18 }); // ลายมือชื่อ
-    colWidths.push({ wch: 12 }); // เวลามา - compact
-    colWidths.push({ wch: 12 }); // เวลากลับ - compact
-    colWidths.push({ wch: 25 }); // หมายเหตุ - wider for notes
+    colWidths.push({ wch: 20 }); // ลายมือชื่อ
+    colWidths.push({ wch: 12 }); // เวลามา
+    colWidths.push({ wch: 20 }); // ลายมือชื่อ
+    colWidths.push({ wch: 12 }); // เวลากลับ
   } else {
     // For other report types, use existing logic with optimized widths
       if (reportOptions.additionalFields.gender) colWidths.push({ wch: 6 }); // เพศ - very compact
@@ -404,10 +404,10 @@ export const generateStudentExcelPaginated = (filteredStudents: Student[], repor
     ];
     
     if (reportOptions.reportType === '3') {
-      colWidths.push({ wch: 18 });
+      colWidths.push({ wch: 20 });
       colWidths.push({ wch: 12 });
+      colWidths.push({ wch: 20 });
       colWidths.push({ wch: 12 });
-      colWidths.push({ wch: 25 });
     } else {
       if (reportOptions.additionalFields.gender) colWidths.push({ wch: 6 });
       if (reportOptions.additionalFields.citizenId) colWidths.push({ wch: 16 });
