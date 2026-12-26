@@ -50,6 +50,7 @@ import GradeDecision from './pp5/GradeDecision';
 import FixGrades from './pp5/FixGrades';
 import PP5Cover from './pp5/PP5Cover';
 import PP5PrintCenter from './pp5/PP5PrintCenter';
+import PP6Report from './pp5/PP6Report';
 import PP5Backup from './pp5/PP5Backup';
 import { toast } from 'sonner';
 import PP5CloudGate from './pp5/PP5CloudGate';
@@ -101,7 +102,7 @@ const getCurrentAcademicYear = (): string => {
   return String(gregorianYear + 543);
 };
 
-const PP5ManagementInner: React.FC = () => {
+const PP5ManagementInner: React.FC<{ initialSection?: string }> = ({ initialSection }) => {
   const [selectedGrade, setSelectedGrade] = useState<string>('ป.1');
   const [selectedSemester] = useState<string>(PP5_YEAR_SEMESTER); // ปพ.5 ทำรายปี ใช้ภาคเรียนที่ 2 เป็นค่าคงที่
 
@@ -113,7 +114,7 @@ const PP5ManagementInner: React.FC = () => {
     }
   }, []);
   const [selectedAcademicYear, setSelectedAcademicYear] = useState<string>(getCurrentAcademicYear());
-  const [activeSection, setActiveSection] = useState<string | null>(null);
+  const [activeSection, setActiveSection] = useState<string | null>(initialSection ?? null);
 
   const academicYears = generateAcademicYears();
   const primaryGrades = gradeOptions.filter(g => g.startsWith('ป.'));
@@ -181,6 +182,7 @@ const PP5ManagementInner: React.FC = () => {
         { id: 'analysis-result', label: 'วิเคราะห์ผลสัมฤทธิ์ฯ', icon: ClipboardList },
         { id: 'pp5-cover', label: 'หน้าปก ปพ.5', icon: FileText },
         { id: 'pp5-print', label: 'การสั่งพิมพ์ ปพ.5', icon: Printer },
+        { id: 'pp6', label: 'ปพ.6 รายงานรายบุคคล', icon: FileText },
       ]
     },
     {
@@ -357,6 +359,23 @@ const PP5ManagementInner: React.FC = () => {
         selectedSemester={selectedSemester}
         selectedAcademicYear={selectedAcademicYear}
         onBack={handleBack}
+      />
+    );
+  }
+
+  // ปพ.6 ใช้ข้อมูลชุดเดียวกับ ปพ.5
+  if (activeSection === 'learning-reports-pp6') {
+    return (
+      <PP6Report
+        selectedGrade={selectedGrade}
+        selectedSemester={selectedSemester}
+        selectedAcademicYear={selectedAcademicYear}
+        onBack={handleBack}
+        onOpenSection={setActiveSection}
+        onGradeChange={setSelectedGrade}
+        onYearChange={setSelectedAcademicYear}
+        grades={primaryGrades}
+        years={academicYears}
       />
     );
   }
@@ -685,9 +704,9 @@ const PP5ManagementInner: React.FC = () => {
   );
 };
 
-const PP5Management: React.FC = () => (
+const PP5Management: React.FC<{ initialSection?: string }> = ({ initialSection }) => (
   <PP5CloudGate>
-    <PP5ManagementInner />
+    <PP5ManagementInner initialSection={initialSection} />
   </PP5CloudGate>
 );
 
