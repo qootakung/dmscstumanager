@@ -1,13 +1,22 @@
 // Excel utility functions for importing and exporting data
 import * as XLSX from 'xlsx';
+import * as XLSXStyle from 'xlsx-js-style';
 import { Student } from '@/types/student';
 import { getStudents, gradeOptions } from './storage';
 
 export const exportToExcel = (data: any[], filename: string) => {
-  const worksheet = XLSX.utils.json_to_sheet(data);
-  const workbook = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(workbook, worksheet, 'Data');
-  XLSX.writeFile(workbook, `${filename}.xlsx`);
+  const worksheet = XLSXStyle.utils.json_to_sheet(data);
+  const headers = Object.keys(data[0] ?? {});
+  Object.keys(worksheet).filter(k => !k.startsWith('!')).forEach(k => {
+    const isHeader = XLSXStyle.utils.decode_cell(k).r === 0;
+    worksheet[k].s = { font: { name: 'TH SarabunPSK', sz: 16, bold: isHeader } };
+  });
+  worksheet['!cols'] = headers.map(h => ({
+    wch: Math.min(50, Math.max(10, h.length, ...data.map(row => String(row[h] ?? '').length)) + 4),
+  }));
+  const workbook = XLSXStyle.utils.book_new();
+  XLSXStyle.utils.book_append_sheet(workbook, worksheet, 'Data');
+  XLSXStyle.writeFile(workbook, `${filename}.xlsx`);
 };
 
 export const exportStudentsForHealthImport = (

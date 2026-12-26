@@ -5,6 +5,9 @@ import { toast } from "@/components/ui/use-toast";
 import type { Student, ReportOptions } from '@/types/student';
 import { calculateAge, formatAddress, formatBirthDate, getReportColumns } from '@/utils/studentReportUtils';
 
+// ฟอนต์ของรายงานทุกช่อง
+const reportFont = { name: 'TH SarabunPSK', sz: 16 };
+
 const studentReportBorder = {
   top: { style: 'thin', color: { rgb: '000000' } },
   bottom: { style: 'thin', color: { rgb: '000000' } },
@@ -62,11 +65,11 @@ const getGenderCounts = (students: Student[]) => ({
 export const generateStudentExcel = (filteredStudents: Student[], reportOptions: ReportOptions) => {
   // Define styles
   const borderAll = studentReportBorder;
-  const titleStyle = { font: { name: 'TH SarabunPSK', sz: 16, bold: true }, alignment: { horizontal: 'center', vertical: 'center' } };
-  const subtitleStyle = { font: { name: 'TH SarabunPSK', sz: 14 }, alignment: { horizontal: 'center', vertical: 'center' } };
-  const summaryStyle = { font: { name: 'TH SarabunPSK', sz: 12, bold: true }, alignment: { vertical: 'center' } };
-  const tableHeaderStyle = { font: { name: 'TH SarabunPSK', sz: 12, bold: true }, fill: { patternType: 'solid', fgColor: { rgb: 'E8EEF2' } }, border: borderAll, alignment: { horizontal: 'center', vertical: 'center', wrapText: true } };
-  const cellStyle = { font: { name: 'TH SarabunPSK', sz: 12 }, border: borderAll, alignment: { vertical: 'center', wrapText: true } };
+  const titleStyle = { font: { ...reportFont, bold: true }, alignment: { horizontal: 'center', vertical: 'center' } };
+  const subtitleStyle = { font: { ...reportFont }, alignment: { horizontal: 'center', vertical: 'center' } };
+  const summaryStyle = { font: { ...reportFont, bold: true }, alignment: { vertical: 'center' } };
+  const tableHeaderStyle = { font: { ...reportFont, bold: true }, fill: { patternType: 'solid', fgColor: { rgb: 'E8EEF2' } }, border: borderAll, alignment: { horizontal: 'center', vertical: 'center', wrapText: true } };
+  const cellStyle = { font: { ...reportFont }, border: borderAll, alignment: { vertical: 'center', wrapText: true } };
   const cellCenterStyle = { ...cellStyle, alignment: { horizontal: 'center', vertical: 'center', wrapText: true } };
 
   // Create worksheet
@@ -113,7 +116,7 @@ export const generateStudentExcel = (filteredStudents: Student[], reportOptions:
     if (ws[cellRef]) {
       if (reportOptions.reportType === '3' && rowIndex === 1) {
         // For type 3, make second header normal weight
-        ws[cellRef].s = { font: { name: 'TH SarabunPSK', sz: 14 }, alignment: { horizontal: 'center', vertical: 'center' } };
+        ws[cellRef].s = { font: { ...reportFont }, alignment: { horizontal: 'center', vertical: 'center' } };
       } else {
         ws[cellRef].s = rowIndex === 0 ? titleStyle : subtitleStyle;
       }
@@ -123,12 +126,10 @@ export const generateStudentExcel = (filteredStudents: Student[], reportOptions:
   // Summary
   const { maleCount, femaleCount } = getGenderCounts(filteredStudents);
   const totalCount = filteredStudents.length;
-  const summaryData = [[`จำนวนเพศชาย ${maleCount} คน`, `เพศหญิง ${femaleCount} คน`, `รวม ${totalCount} คน`]];
+  const summaryData = [[`จำนวนเพศชาย ${maleCount} คน    เพศหญิง ${femaleCount} คน    รวม ${totalCount} คน`]];
   const summaryRow = mainHeader.length + 2;
   XLSX.utils.sheet_add_aoa(ws, summaryData, { origin: `A${summaryRow}` });
   if(ws[`A${summaryRow}`]) ws[`A${summaryRow}`].s = summaryStyle;
-  if(ws[`B${summaryRow}`]) ws[`B${summaryRow}`].s = summaryStyle;
-  if(ws[`C${summaryRow}`]) ws[`C${summaryRow}`].s = summaryStyle;
 
   // Table Columns
   const allColumns = getReportColumns(reportOptions);
@@ -165,6 +166,7 @@ export const generateStudentExcel = (filteredStudents: Student[], reportOptions:
   mainHeader.forEach((_, rowIndex) => {
     merges.push({ s: { r: rowIndex, c: 0 }, e: { r: rowIndex, c: allColumns.length - 1 } });
   });
+  merges.push({ s: { r: summaryRow - 1, c: 0 }, e: { r: summaryRow - 1, c: allColumns.length - 1 } });
   ws['!merges'] = merges;
   
   // Enhanced Column Widths - More flexible and appropriate sizing
@@ -189,7 +191,7 @@ export const generateStudentExcel = (filteredStudents: Student[], reportOptions:
   }
   
   const colWidths = [
-    { wch: 6 }, // ลำดับที่ - smaller
+    { wch: 8 }, // ลำดับที่ - smaller
     { wch: 12 }, // รหัสนักเรียน - compact
     { wch: nameColumnWidth }, // ชื่อ - นามสกุล (dynamic width)
   ];
@@ -223,12 +225,12 @@ export const generateStudentExcel = (filteredStudents: Student[], reportOptions:
     if (reportOptions.additionalFields.note) colWidths.push({ wch: 25 }); // หมายเหตุ - wider for notes
   }
   
-  ws['!cols'] = colWidths;
+  ws['!cols'] = colWidths.map(c => ({ wch: Math.ceil(c.wch * 1.15) }));
 
   // Set row heights for headers
-  ws['!rows'] = Array(mainHeader.length).fill({ hpt: 20 });
-  ws['!rows'][summaryRow - 1] = { hpt: 20 };
-  ws['!rows'][tableHeaderRow - 1] = { hpt: 32 };
+  ws['!rows'] = Array(mainHeader.length).fill({ hpt: 24 });
+  ws['!rows'][summaryRow - 1] = { hpt: 24 };
+  ws['!rows'][tableHeaderRow - 1] = { hpt: 46 };
   
   // Generate file
   const wb = XLSX.utils.book_new();
@@ -267,11 +269,11 @@ export const generateStudentExcelPaginated = (filteredStudents: Student[], repor
   const wb = XLSX.utils.book_new();
 
   const borderAll = studentReportBorder;
-  const titleStyle = { font: { name: 'TH SarabunPSK', sz: 16, bold: true }, alignment: { horizontal: 'center', vertical: 'center' } };
-  const subtitleStyle = { font: { name: 'TH SarabunPSK', sz: 14 }, alignment: { horizontal: 'center', vertical: 'center' } };
-  const summaryStyle = { font: { name: 'TH SarabunPSK', sz: 12, bold: true }, alignment: { vertical: 'center' } };
-  const tableHeaderStyle = { font: { name: 'TH SarabunPSK', sz: 12, bold: true }, fill: { patternType: 'solid', fgColor: { rgb: 'E8EEF2' } }, border: borderAll, alignment: { horizontal: 'center', vertical: 'center', wrapText: true } };
-  const cellStyle = { font: { name: 'TH SarabunPSK', sz: 12 }, border: borderAll, alignment: { vertical: 'center', wrapText: true } };
+  const titleStyle = { font: { ...reportFont, bold: true }, alignment: { horizontal: 'center', vertical: 'center' } };
+  const subtitleStyle = { font: { ...reportFont }, alignment: { horizontal: 'center', vertical: 'center' } };
+  const summaryStyle = { font: { ...reportFont, bold: true }, alignment: { vertical: 'center' } };
+  const tableHeaderStyle = { font: { ...reportFont, bold: true }, fill: { patternType: 'solid', fgColor: { rgb: 'E8EEF2' } }, border: borderAll, alignment: { horizontal: 'center', vertical: 'center', wrapText: true } };
+  const cellStyle = { font: { ...reportFont }, border: borderAll, alignment: { vertical: 'center', wrapText: true } };
   const cellCenterStyle = { ...cellStyle, alignment: { horizontal: 'center', vertical: 'center', wrapText: true } };
 
   // Create a sheet for each grade
@@ -324,7 +326,7 @@ export const generateStudentExcelPaginated = (filteredStudents: Student[], repor
       const cellRef = XLSX.utils.encode_cell({c: 0, r: rowIndex});
       if (ws[cellRef]) {
         if (reportOptions.reportType === '3' && rowIndex === 1) {
-            ws[cellRef].s = { font: { name: 'TH SarabunPSK', sz: 14 }, alignment: { horizontal: 'center', vertical: 'center' } };
+            ws[cellRef].s = { font: { ...reportFont }, alignment: { horizontal: 'center', vertical: 'center' } };
         } else {
           ws[cellRef].s = rowIndex === 0 ? titleStyle : subtitleStyle;
         }
@@ -334,12 +336,10 @@ export const generateStudentExcelPaginated = (filteredStudents: Student[], repor
     // Summary
     const { maleCount, femaleCount } = getGenderCounts(gradeStudents);
     const totalCount = gradeStudents.length;
-    const summaryData = [[`จำนวนเพศชาย ${maleCount} คน`, `เพศหญิง ${femaleCount} คน`, `รวม ${totalCount} คน`]];
+    const summaryData = [[`จำนวนเพศชาย ${maleCount} คน    เพศหญิง ${femaleCount} คน    รวม ${totalCount} คน`]];
     const summaryRow = mainHeader.length + 2;
     XLSX.utils.sheet_add_aoa(ws, summaryData, { origin: `A${summaryRow}` });
     if(ws[`A${summaryRow}`]) ws[`A${summaryRow}`].s = summaryStyle;
-    if(ws[`B${summaryRow}`]) ws[`B${summaryRow}`].s = summaryStyle;
-    if(ws[`C${summaryRow}`]) ws[`C${summaryRow}`].s = summaryStyle;
 
     // Table Columns
     const allColumns = getReportColumns(reportOptions);
@@ -376,6 +376,7 @@ export const generateStudentExcelPaginated = (filteredStudents: Student[], repor
     mainHeader.forEach((_, rowIndex) => {
       merges.push({ s: { r: rowIndex, c: 0 }, e: { r: rowIndex, c: allColumns.length - 1 } });
     });
+    merges.push({ s: { r: summaryRow - 1, c: 0 }, e: { r: summaryRow - 1, c: allColumns.length - 1 } });
     ws['!merges'] = merges;
     
     // Column Widths
@@ -398,7 +399,7 @@ export const generateStudentExcelPaginated = (filteredStudents: Student[], repor
     }
     
     const colWidths = [
-      { wch: 6 },
+      { wch: 8 },
       { wch: 12 },
       { wch: nameColumnWidth },
     ];
@@ -429,12 +430,12 @@ export const generateStudentExcelPaginated = (filteredStudents: Student[], repor
       if (reportOptions.additionalFields.note) colWidths.push({ wch: 25 });
     }
     
-    ws['!cols'] = colWidths;
+    ws['!cols'] = colWidths.map(c => ({ wch: Math.ceil(c.wch * 1.15) }));
 
     // Set row heights for headers
-    ws['!rows'] = Array(mainHeader.length).fill({ hpt: 20 });
-    ws['!rows'][summaryRow - 1] = { hpt: 20 };
-    ws['!rows'][tableHeaderRow - 1] = { hpt: 32 };
+    ws['!rows'] = Array(mainHeader.length).fill({ hpt: 24 });
+    ws['!rows'][summaryRow - 1] = { hpt: 24 };
+    ws['!rows'][tableHeaderRow - 1] = { hpt: 46 };
     
     // Add sheet to workbook
     XLSX.utils.book_append_sheet(wb, ws, grade);
