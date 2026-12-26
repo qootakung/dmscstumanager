@@ -229,6 +229,12 @@ const Index = () => {
                       </DropdownMenuItem>
                       <DropdownMenuItem 
                         className="cursor-pointer"
+                        onClick={() => setActiveTab('pp6')}
+                      >
+                        แบบ ปพ.6
+                      </DropdownMenuItem>
+                      <DropdownMenuItem 
+                        className="cursor-pointer"
                         onClick={() => window.open('https://donmooncare.lovable.app/', '_blank')}
                       >
                         แบบบันทึกการเยี่ยมบ้าน
@@ -329,7 +335,8 @@ const Index = () => {
           {activeTab === 'assessment' && <Assessment />}
           {activeTab === 'dental-milk' && <DentalMilkTracking />}
           {activeTab === 'student-scores' && <StudentScoreManagement />}
-          {activeTab === 'pp5' && <PP5Management />}
+          {activeTab === 'pp5' && <PP5Management key="pp5" />}
+          {activeTab === 'pp6' && <PP5Management key="pp6" initialSection="learning-reports-pp6" />}
           {activeTab === 'student-reports' && <Reports />}
           {activeTab === 'teacher-reports' && <TeacherReports />}
           {activeTab === 'financial-reports' && <FinancialReports />}
