@@ -113,7 +113,7 @@ const PP5PrintCenter: React.FC<Props> = ({ selectedGrade, selectedSemester, sele
           <div style="font-size:22pt">ชั้นประถมศึกษาปีที่ ${gradeNum}</div>
           <div style="font-size:20pt">ปีการศึกษา ${selectedAcademicYear}</div>
           <div style="font-size:22pt;margin-top:18mm">โรงเรียน${cover?.schoolName || info?.schoolName || 'บ้านดอนมูล'}</div>
-          <div style="font-size:18pt;margin-top:16mm">ครูประจำชั้น ${cover?.teacher1 || info?.homeTeacher1 || '.........................................'}</div>
+          <div style="font-size:18pt;margin-top:16mm">ครูประจำชั้น ${info?.homeTeacher1 || cover?.teacher1 || '.........................................'}</div>
         </div>`);
     }
 
@@ -130,7 +130,7 @@ const PP5PrintCenter: React.FC<Props> = ({ selectedGrade, selectedSemester, sele
           <div style="font-size:20pt;font-weight:bold">แบบบันทึกผลการพัฒนาคุณภาพผู้เรียน</div>
           <div style="font-size:18pt">ชั้นประถมศึกษาปีที่ ${gradeNum} ปีการศึกษา ${selectedAcademicYear}</div>
           <div style="font-size:18pt">โรงเรียน${cover?.schoolName || info?.schoolName || 'บ้านดอนมูล'}</div>
-          <div style="font-size:16pt">สำนักงานเขตพื้นที่การศึกษาประถมศึกษา${info?.educationArea || '..............................'}</div>
+          <div style="font-size:16pt">สำนักงานเขตพื้นที่การศึกษาประถมศึกษา${info?.primaryEducationArea || '..............................'}</div>
         </div>
         <table style="margin-top:10mm;width:70%;margin-left:auto;margin-right:auto">
           <tbody>
@@ -142,10 +142,10 @@ const PP5PrintCenter: React.FC<Props> = ({ selectedGrade, selectedSemester, sele
           </tbody>
         </table>
         <div style="display:flex;justify-content:space-around;flex-wrap:wrap">
-          ${sign(cover?.teacher1 || info?.homeTeacher1 || '', 'ครูประจำชั้น')}
-          ${sign(cover?.teacher2 || info?.homeTeacher2 || '', 'ครูประจำชั้น')}
+          ${sign(info?.homeTeacher1 || cover?.teacher1 || '', 'ครูประจำชั้น')}
+          ${sign(info?.homeTeacher2 || cover?.teacher2 || '', 'ครูประจำชั้น')}
           ${sign(info?.academicHead || '', 'หัวหน้าฝ่ายวิชาการ')}
-          ${sign(info?.directorName || '', 'ผู้อำนวยการโรงเรียน')}
+          ${sign(info?.administratorName || cover?.administratorName || '', 'ผู้อำนวยการโรงเรียน')}
         </div>`);
     }
 
@@ -252,7 +252,7 @@ const PP5PrintCenter: React.FC<Props> = ({ selectedGrade, selectedSemester, sele
         </div>
         <div style="display:flex;justify-content:space-around;margin-top:24mm">
           <div style="text-align:center;line-height:1.6">ลงชื่อ .....................................................<br/>( ${info?.homeTeacher1 || '.........................................'} )<br/>ครูผู้สอน</div>
-          <div style="text-align:center;line-height:1.6">ลงชื่อ .....................................................<br/>( ${info?.directorName || '.........................................'} )<br/>ผู้อำนวยการโรงเรียน</div>
+          <div style="text-align:center;line-height:1.6">ลงชื่อ .....................................................<br/>( ${info?.administratorName || '.........................................'} )<br/>ผู้อำนวยการโรงเรียน</div>
         </div>`);
       results.forEach(r => {
         pages.push(`${header(`ผลการเรียนรายวิชาเพิ่มเติม : ${r.def.name}`)}
@@ -380,7 +380,7 @@ const PP5PrintCenter: React.FC<Props> = ({ selectedGrade, selectedSemester, sele
         </table>
         <div style="display:flex;justify-content:space-around;margin-top:16mm">
           <div style="text-align:center;line-height:1.6">ลงชื่อ .....................................................<br/>( ${info?.homeTeacher1 || '.........................................'} )<br/>ครูผู้รับผิดชอบกิจกรรม</div>
-          <div style="text-align:center;line-height:1.6">ลงชื่อ .....................................................<br/>( ${info?.directorName || '.........................................'} )<br/>ผู้อำนวยการโรงเรียน</div>
+          <div style="text-align:center;line-height:1.6">ลงชื่อ .....................................................<br/>( ${info?.administratorName || '.........................................'} )<br/>ผู้อำนวยการโรงเรียน</div>
         </div>`);
     }
 
@@ -401,7 +401,7 @@ const PP5PrintCenter: React.FC<Props> = ({ selectedGrade, selectedSemester, sele
           <div style="margin-top:6px;font-size:14pt">เกณฑ์การประเมิน : มีเวลาเข้าร่วมกิจกรรมไม่น้อยกว่าร้อยละ 80 และผ่านจุดประสงค์สำคัญของกิจกรรม</div>
           <div style="display:flex;justify-content:space-around;margin-top:14mm">
             <div style="text-align:center;line-height:1.6">ลงชื่อ .....................................................<br/>( ${activityData?.teacherNames?.[a.key] || info?.homeTeacher1 || '.........................................'} )<br/>ครูผู้สอนกิจกรรม</div>
-            <div style="text-align:center;line-height:1.6">ลงชื่อ .....................................................<br/>( ${info?.directorName || '.........................................'} )<br/>ผู้อำนวยการโรงเรียน</div>
+            <div style="text-align:center;line-height:1.6">ลงชื่อ .....................................................<br/>( ${info?.administratorName || '.........................................'} )<br/>ผู้อำนวยการโรงเรียน</div>
           </div>`);
       });
     }
@@ -440,7 +440,7 @@ const PP5PrintCenter: React.FC<Props> = ({ selectedGrade, selectedSemester, sele
       const signPair = `
         <div style="display:flex;justify-content:space-around;margin-top:12mm">
           <div style="text-align:center;line-height:1.6">ลงชื่อ .....................................................<br/>( ${info?.homeTeacher1 || '.........................................'} )<br/>ครูประจำชั้น</div>
-          <div style="text-align:center;line-height:1.6">ลงชื่อ .....................................................<br/>( ${info?.directorName || '.........................................'} )<br/>ผู้อำนวยการโรงเรียน</div>
+          <div style="text-align:center;line-height:1.6">ลงชื่อ .....................................................<br/>( ${info?.administratorName || '.........................................'} )<br/>ผู้อำนวยการโรงเรียน</div>
         </div>`;
 
       students.forEach(s => {

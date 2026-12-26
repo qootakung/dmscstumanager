@@ -93,11 +93,15 @@ const PP6Report: React.FC<Props> = ({
   const current = rows.find(r => r.key === selectedKey);
 
   const info = getBasicInfo(selectedGrade, selectedAcademicYear, selectedSemester);
-  // ลำดับเดียวกับใบพิมพ์ ปพ.5: หน้าปก ปพ.5 ก่อน แล้วจึงข้อมูลพื้นฐาน
+  // ยึดข้อมูลพื้นฐานเป็นหลัก หน้าปก ปพ.5 เป็นสำเนาที่อาจค้างชื่อเก่า จึงใช้เมื่อข้อมูลพื้นฐานว่าง
   let cover: any = null;
   try {
     cover = JSON.parse(localStorage.getItem(`pp5-cover-${selectedGrade}-${selectedAcademicYear}-${selectedSemester}`) || 'null');
   } catch { /* ข้อมูลหน้าปกเสีย ใช้ข้อมูลพื้นฐานแทน */ }
+  // ครูคนที่ 1 และ 2 ต้องมาจากแหล่งเดียวกัน ไม่ผสมกัน
+  const fromBasic = !!info?.homeTeacher1;
+  const teacherSource = fromBasic ? 'ข้อมูลพื้นฐาน' : cover?.teacher1 ? 'หน้าปก ปพ.5' : '';
+  const coverDiffers = fromBasic && !!cover?.teacher1 && cover.teacher1.trim() !== info.homeTeacher1.trim();
   const header = {
     schoolName: info?.schoolName || 'บ้านดอนมูล',
     subDistrict: info?.subDistrict || 'บ้านปวง',
@@ -106,9 +110,9 @@ const PP6Report: React.FC<Props> = ({
     area: info?.primaryEducationArea || 'ลำพูน เขต 2',
     grade: selectedGrade,
     year: selectedAcademicYear,
-    teacher: cover?.teacher1 || info?.homeTeacher1 || '',
-    teacher2: cover?.teacher2 || info?.homeTeacher2 || '',
-    director: cover?.administratorName || info?.administratorName || principal,
+    teacher: (fromBasic ? info.homeTeacher1 : cover?.teacher1) || '',
+    teacher2: (fromBasic ? info.homeTeacher2 : cover?.teacher2) || '',
+    director: info?.administratorName || cover?.administratorName || principal,
     directorPosition: info?.administratorPosition || 'ผู้อำนวยการโรงเรียนบ้านดอนมูล',
   };
 
@@ -192,11 +196,15 @@ const PP6Report: React.FC<Props> = ({
         <>
           <div className="rounded-md border px-3 py-2 text-sm">
             ครูประจำชั้น: <strong>{[header.teacher, header.teacher2].filter(Boolean).join(', ') || 'ยังไม่ได้ระบุ'}</strong>
+            {teacherSource && <span className="text-muted-foreground"> (จาก{teacherSource} {selectedGrade})</span>}
             {' · '}ผู้อำนวยการ: <strong>{header.director || 'ยังไม่ได้ระบุ'}</strong>
-            {(!header.teacher || !header.director) && (
-              <Button size="sm" variant="link" onClick={() => onOpenSection('basic-info-basic-data')}>
-                กรอกในข้อมูลพื้นฐาน แล้วกดบันทึก
-              </Button>
+            <Button size="sm" variant="link" onClick={() => onOpenSection('basic-info-basic-data')}>
+              ชื่อไม่ถูก? แก้ในข้อมูลพื้นฐานแล้วกดบันทึก
+            </Button>
+            {coverDiffers && (
+              <div className="text-amber-800">
+                หน้าปก ปพ.5 ยังเป็นชื่อ {cover.teacher1} ซึ่งไม่ตรงกับข้อมูลพื้นฐาน
+              </div>
             )}
           </div>
           {current.missing.length > 0 && (

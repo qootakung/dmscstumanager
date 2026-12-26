@@ -49,7 +49,15 @@ const PP5Cover: React.FC<Props> = ({ selectedGrade, selectedSemester, selectedAc
   useEffect(() => {
     const saved = localStorage.getItem(storageKey);
     if (saved) {
-      try { setData(prev => ({ ...prev, ...JSON.parse(saved) })); return; } catch { /* noop */ }
+      try {
+        // ชื่อบุคลากรยึดข้อมูลพื้นฐานเป็นหลัก หน้าปกที่บันทึกไว้อาจค้างชื่อเก่า
+        const names: Partial<CoverData> = {};
+        if (info?.homeTeacher1) { names.teacher1 = info.homeTeacher1; names.teacher2 = info.homeTeacher2 || ''; }
+        if (info?.academicHead) names.academicHead = info.academicHead;
+        if (info?.administratorName) names.administratorName = info.administratorName;
+        setData(prev => ({ ...prev, ...JSON.parse(saved), ...names }));
+        return;
+      } catch { /* noop */ }
     }
     if (info) {
       setData(prev => ({
