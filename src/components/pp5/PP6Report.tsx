@@ -5,6 +5,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { ArrowLeft, Printer, FileText } from 'lucide-react';
 import { toast } from 'sonner';
 import { getStudents } from '@/utils/studentStorage';
+import { getTeachersLatestYear } from '@/utils/teacherStorage';
 import type { Student } from '@/types/student';
 import { sortStudents, getBasicInfo } from '@/utils/pp5GradeCalc';
 import { loadYearAttendance, type SemesterAttendance } from '@/utils/pp5Attendance';
@@ -28,6 +29,7 @@ interface Props {
 
 const SOURCES = [
   ['basic-info-basic-data', 'ข้อมูลพื้นฐาน'],
+  ['learning-reports-pp5-cover', 'หน้าปก ปพ.5'],
   ['basic-info-score-ratio', 'สัดส่วนคะแนน'],
   ['basic-info-study-time', 'เวลาเรียน'],
   ['assessment-desirable-traits', 'คุณลักษณะ'],
@@ -46,6 +48,16 @@ const PP6Report: React.FC<Props> = ({
   const [loading, setLoading] = useState(true);
   const [selectedKey, setSelectedKey] = useState('');
   const [comments, setComments] = useState<Record<string, string>>({});
+  const [principal, setPrincipal] = useState('');
+
+  // ชื่อ ผอ. จากทะเบียนครู ใช้เมื่อ ปพ.5 ยังไม่ได้บันทึกชื่อไว้
+  useEffect(() => {
+    getTeachersLatestYear().then(list => {
+      const p = list.find(t => t.position === 'ผู้อำนวยการโรงเรียน');
+      if (p) setPrincipal(`${p.firstName} ${p.lastName}`);
+    }).catch(() => {});
+  }, []);
+
   const commentKey = `pp5-pp6-comments-${selectedGrade}-${selectedAcademicYear}-${selectedSemester}`;
 
   useEffect(() => {
@@ -81,6 +93,11 @@ const PP6Report: React.FC<Props> = ({
   const current = rows.find(r => r.key === selectedKey);
 
   const info = getBasicInfo(selectedGrade, selectedAcademicYear, selectedSemester);
+  // ลำดับเดียวกับใบพิมพ์ ปพ.5: หน้าปก ปพ.5 ก่อน แล้วจึงข้อมูลพื้นฐาน
+  let cover: any = null;
+  try {
+    cover = JSON.parse(localStorage.getItem(`pp5-cover-${selectedGrade}-${selectedAcademicYear}-${selectedSemester}`) || 'null');
+  } catch { /* ข้อมูลหน้าปกเสีย ใช้ข้อมูลพื้นฐานแทน */ }
   const header = {
     schoolName: info?.schoolName || 'บ้านดอนมูล',
     subDistrict: info?.subDistrict || 'บ้านปวง',
@@ -89,8 +106,9 @@ const PP6Report: React.FC<Props> = ({
     area: info?.primaryEducationArea || 'ลำพูน เขต 2',
     grade: selectedGrade,
     year: selectedAcademicYear,
-    teacher: info?.homeTeacher1 || '',
-    director: info?.administratorName || '',
+    teacher: cover?.teacher1 || info?.homeTeacher1 || '',
+    teacher2: cover?.teacher2 || info?.homeTeacher2 || '',
+    director: cover?.administratorName || info?.administratorName || principal,
     directorPosition: info?.administratorPosition || 'ผู้อำนวยการโรงเรียนบ้านดอนมูล',
   };
 
@@ -172,6 +190,15 @@ const PP6Report: React.FC<Props> = ({
         </div>
       ) : (
         <>
+          <div className="rounded-md border px-3 py-2 text-sm">
+            ครูประจำชั้น: <strong>{[header.teacher, header.teacher2].filter(Boolean).join(', ') || 'ยังไม่ได้ระบุ'}</strong>
+            {' · '}ผู้อำนวยการ: <strong>{header.director || 'ยังไม่ได้ระบุ'}</strong>
+            {(!header.teacher || !header.director) && (
+              <Button size="sm" variant="link" onClick={() => onOpenSection('basic-info-basic-data')}>
+                กรอกในข้อมูลพื้นฐาน แล้วกดบันทึก
+              </Button>
+            )}
+          </div>
           {current.missing.length > 0 && (
             <div className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">
               ข้อมูลยังไม่ครบ: {current.missing.join(' / ')}
