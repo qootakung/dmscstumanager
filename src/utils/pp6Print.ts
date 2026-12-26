@@ -2,7 +2,7 @@ import type { PP6Student, PP6Assessment } from '@/utils/pp6Report';
 
 export interface PP6Header {
   schoolName: string; subDistrict: string; district: string; province: string; area: string;
-  grade: string; year: string; teacher: string; director: string; directorPosition: string;
+  grade: string; year: string; teacher: string; teacher2: string; director: string; directorPosition: string;
 }
 
 const esc = (v: unknown) => String(v ?? '').replace(/[&<>"]/g, c =>
@@ -76,6 +76,7 @@ export const buildPP6Html = (h: PP6Header, students: PP6Student[], comments: Rec
       <div class="subtitle">${cls}</div>
       <div>${who}</div>
       <div style="margin-top:18mm">${sign('ครูประจำชั้น', h.teacher)}</div>
+      ${h.teacher2 ? `<div style="margin-top:6mm">${sign('ครูประจำชั้น', h.teacher2)}</div>` : ''}
       <div style="margin-top:12mm">${sign('', h.director, h.directorPosition)}</div>
     </section>
     <section class="page">
