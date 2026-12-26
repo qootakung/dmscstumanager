@@ -111,13 +111,13 @@ const Index = () => {
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
       {/* Header */}
       <header className="bg-white shadow-lg border-b">
-        <div className="container mx-auto px-4 py-4 flex justify-between items-center">
+        <div className="container mx-auto px-4 py-4 flex flex-wrap gap-2 justify-between items-center">
           <div className="flex items-center space-x-4">
             <h1 className="text-xl font-bold text-school-primary">
               ระบบจัดการข้อมูลโรงเรียนบ้านดอนมูล
             </h1>
           </div>
-          <div className="flex items-center space-x-4">
+          <div className="flex flex-wrap items-center gap-2 md:gap-4">
             <span className="text-sm text-muted-foreground">
               สวัสดี, {currentUser.username}
             </span>
@@ -152,7 +152,7 @@ const Index = () => {
         {/* Navigation Menu */}
         <div className="border-t bg-gray-50">
           <div className="container mx-auto px-4 py-2">
-            <div className="flex items-center space-x-1">
+            <div className="flex flex-wrap items-center gap-1">
               <Button 
                 variant="ghost" 
                 onClick={() => setActiveTab('dashboard')}
