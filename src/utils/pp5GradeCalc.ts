@@ -346,5 +346,7 @@ export const fullName = (s: Student) => `${s.titleTh || ''}${s.firstNameTh || ''
 /** School / class basic info saved by BasicInfoEntry */
 export const getBasicInfo = (grade: string, academicYear: string, semester: string): any => {
   const gradeNum = grade.replace('ป.', '');
-  return readJSON<any>(`pp5-basic-ป.${gradeNum}-${academicYear}-${semester}`, null);
+  const saved = readJSON<any>(`pp5-basic-ป.${gradeNum}-${academicYear}-${semester}`, null);
+  // หน้าข้อมูลพื้นฐานบันทึกเป็น { basicInfo, subjects } จึงยกฟิลด์ใน basicInfo ขึ้นมาให้อ่านได้ตรง ๆ
+  return saved ? { ...saved, ...saved.basicInfo } : null;
 };
