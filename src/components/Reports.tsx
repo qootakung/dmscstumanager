@@ -1,8 +1,7 @@
-
 import React, { useState, useEffect, useMemo } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Download, Printer, GraduationCap, Users, FileText, Settings, FileUp } from 'lucide-react';
+import { Download, Printer, Users, Settings, FileUp } from 'lucide-react';
 import { getStudents } from '@/utils/studentStorage';
 import type { Student, ReportOptions } from '@/types/student';
 import { generateStudentExcel, generateStudentExcelPaginated } from '@/utils/studentReportExcel';
@@ -115,31 +114,10 @@ const Reports: React.FC = () => {
 
         {/* Enhanced Main Card */}
         <Card className="bg-white/90 backdrop-blur-sm shadow-2xl border-0 rounded-3xl overflow-hidden print:border-none print:shadow-none">
-          <CardHeader className="bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-500 text-white p-8 print:hidden">
-            <div className="flex items-center gap-4">
-              <div className="p-3 bg-white/20 rounded-2xl backdrop-blur-sm">
-                <GraduationCap className="w-8 h-8 text-white" />
-              </div>
-              <div>
-                <CardTitle className="text-3xl font-bold text-white mb-2">
-                  เครื่องมือสร้างรายงานนักเรียน
-                </CardTitle>
-                <p className="text-blue-100 text-lg">
-                  จัดการข้อมูลนักเรียนและสร้างรายงานที่ต้องการได้อย่างง่ายดาย
-                </p>
-              </div>
-            </div>
-          </CardHeader>
           
           <CardContent className="p-8 space-y-8 print:p-0 print:space-y-0">
             {/* Enhanced Form Section */}
             <div className="bg-gradient-to-br from-blue-50/50 to-indigo-50/50 rounded-2xl p-6 border border-blue-100 print:hidden">
-              <div className="flex items-center gap-3 mb-6">
-                <div className="p-2 bg-blue-500 rounded-lg">
-                  <FileText className="w-5 h-5 text-white" />
-                </div>
-                <h3 className="text-xl font-semibold text-slate-700">ตัวเลือกรายงาน</h3>
-              </div>
               <ReportOptionsForm
                 reportOptions={reportOptions}
                 academicYears={academicYears}
