@@ -530,7 +530,28 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      student_summary: {
+        Row: {
+          female: number | null
+          grade: string | null
+          male: number | null
+          total: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      student_summary_public: {
+        Row: {
+          academic_year: string | null
+          female: number | null
+          grade: string | null
+          male: number | null
+          semester: string | null
+          total: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
     }
     Functions: {
       get_current_user_role: {
