@@ -272,6 +272,12 @@ const Index = () => {
                       >
                         ระบบบัญชีการเงิน
                       </DropdownMenuItem>
+                      <DropdownMenuItem 
+                        className="cursor-pointer"
+                        onClick={() => setActiveTab('financial-reports')}
+                      >
+                        รายงานการเงิน
+                      </DropdownMenuItem>
                     </DropdownMenuSubContent>
                   </DropdownMenuSub>
                 </DropdownMenuContent>
@@ -300,12 +306,6 @@ const Index = () => {
                     onClick={() => setActiveTab('teacher-reports')}
                   >
                     รายงานข้อมูลครู
-                  </DropdownMenuItem>
-                  <DropdownMenuItem 
-                    className="cursor-pointer"
-                    onClick={() => setActiveTab('financial-reports')}
-                  >
-                    รายงานการเงิน
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
