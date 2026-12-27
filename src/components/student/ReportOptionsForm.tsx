@@ -1,5 +1,5 @@
 import React from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -23,11 +23,7 @@ const ReportOptionsForm: React.FC<ReportOptionsFormProps> = ({
 }) => {
   return (
     <Card>
-      <CardHeader>
-        <CardTitle>ตัวเลือกรายงาน</CardTitle>
-        <CardDescription>เลือกประเภทรายงานและข้อมูลที่ต้องการแสดง</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-6">
+      <CardContent className="space-y-6 pt-6">
         <div>
           <Label className="text-base font-medium">ประเภทรายงาน</Label>
           <Select
