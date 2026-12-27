@@ -3,7 +3,7 @@ import React from 'react';
 import type { Student, ReportOptions } from '@/types/student';
 import { getReportColumns, calculateAge, formatAddress, formatBirthDate } from '@/utils/studentReportUtils';
 import ReportColGroup from '@/components/student/ReportColGroup';
-import { getColumnWidths, fixedTableStyle, totalWidth } from '@/utils/studentReportLayout';
+import { getColumnWidths, fixedTableStyle, totalWidth } from '@/utils/studentReportLayout.ts';
 
 interface StudentReportPrintableWithColumnsProps {
   students: Student[];

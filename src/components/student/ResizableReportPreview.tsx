@@ -5,7 +5,7 @@ import { getReportColumns, calculateAge, formatAddress, formatBirthDate } from '
 import { ResizableTable, ResizableTh, ResizableTd } from '@/components/ui/resizable-table';
 import { saveColumnWidths, saveColumnsLocked, loadColumnsLocked } from '@/utils/columnWidthStorage';
 import ReportColGroup from '@/components/student/ReportColGroup';
-import { getColumnWidths, getDefaultColumnWidths, columnLayoutKey, fixedTableStyle } from '@/utils/studentReportLayout';
+import { getColumnWidths, getDefaultColumnWidths, columnLayoutKey, fixedTableStyle } from '@/utils/studentReportLayout.ts';
 import { Button } from '@/components/ui/button';
 import { Lock, Unlock, RotateCcw } from 'lucide-react';
 

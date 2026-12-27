@@ -1,5 +1,5 @@
 import React from 'react';
-import { columnPercent } from '@/utils/studentReportLayout';
+import { columnPercent } from '@/utils/studentReportLayout.ts';
 
 const ReportColGroup: React.FC<{ widths: number[] }> = ({ widths }) => (
   <colgroup>

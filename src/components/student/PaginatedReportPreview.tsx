@@ -4,7 +4,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { Student, ReportOptions } from '@/types/student';
 import { getReportColumns, calculateAge, formatAddress, formatBirthDate, sortGrades } from '@/utils/studentReportUtils';
 import ReportColGroup from '@/components/student/ReportColGroup';
-import { getColumnWidths, fixedTableStyle } from '@/utils/studentReportLayout';
+import { getColumnWidths, fixedTableStyle } from '@/utils/studentReportLayout.ts';
 
 interface PaginatedReportPreviewProps {
   students: Student[];

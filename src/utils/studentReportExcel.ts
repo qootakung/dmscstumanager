@@ -4,7 +4,7 @@ import { saveAs } from 'file-saver';
 import { toast } from "@/components/ui/use-toast";
 import type { Student, ReportOptions } from '@/types/student';
 import { calculateAge, formatAddress, formatBirthDate, getReportColumns } from '@/utils/studentReportUtils';
-import { getColumnWidths } from '@/utils/studentReportLayout';
+import { getColumnWidths } from '@/utils/studentReportLayout.ts';
 
 // ฟอนต์ของรายงานทุกช่อง
 const reportFont = { name: 'TH SarabunPSK', sz: 16 };
