@@ -4,6 +4,7 @@ import { saveAs } from 'file-saver';
 import { toast } from "@/components/ui/use-toast";
 import type { Student, ReportOptions } from '@/types/student';
 import { calculateAge, formatAddress, formatBirthDate, getReportColumns } from '@/utils/studentReportUtils';
+import { getColumnWidths } from '@/utils/studentReportLayout';
 
 // ฟอนต์ของรายงานทุกช่อง
 const reportFont = { name: 'TH SarabunPSK', sz: 16 };
@@ -16,6 +17,18 @@ const studentReportBorder = {
 };
 
 type StudentReportField = keyof ReportOptions['additionalFields'];
+
+const EXCEL_SCALE = 1.2;
+
+const excelLayout = (options: ReportOptions, rows: (string | number)[][]) => {
+  const widths = getColumnWidths(options).map(w => Math.round(w * EXCEL_SCALE));
+  // ความสูงแถวคิดจากจำนวนบรรทัดโดยประมาณ สระบน/ล่างและวรรณยุกต์ไม่กินความกว้าง
+  const heights = rows.map(row => ({
+    hpt: 24 * Math.max(1, ...row.map((v, i) =>
+      Math.ceil((String(v).replace(/[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/g, '').length * 8 + 8) / widths[i]))),
+  }));
+  return { cols: widths.map(wpx => ({ wpx })), heights };
+};
 
 const getStudentRow = (student: Student, index: number, reportOptions: ReportOptions): (string | number)[] => {
   const row: (string | number)[] = [
@@ -169,68 +182,15 @@ export const generateStudentExcel = (filteredStudents: Student[], reportOptions:
   merges.push({ s: { r: summaryRow - 1, c: 0 }, e: { r: summaryRow - 1, c: allColumns.length - 1 } });
   ws['!merges'] = merges;
   
-  // Enhanced Column Widths - More flexible and appropriate sizing
-  const customColumnCount = reportOptions.customColumns || 0;
-  
-  // Calculate dynamic widths based on custom column count and report type
-  let nameColumnWidth: number;
-  let customColumnWidth: number;
-  
-  if (customColumnCount === 0) {
-    nameColumnWidth = 28; // Standard width when no custom columns
-    customColumnWidth = 0;
-  } else if (customColumnCount <= 2) {
-    nameColumnWidth = 22; // Reduce name column for 1-2 custom columns
-    customColumnWidth = 18; // About 1 inch width for custom columns
-  } else if (customColumnCount <= 4) {
-    nameColumnWidth = 18; // Further reduce for 3-4 custom columns
-    customColumnWidth = 16; // Slightly smaller custom columns
-  } else {
-    nameColumnWidth = 16; // Minimum name column width for 5+ custom columns
-    customColumnWidth = 14; // Smaller custom columns for many columns
-  }
-  
-  const colWidths = [
-    { wch: 8 }, // ลำดับที่ - smaller
-    { wch: 12 }, // รหัสนักเรียน - compact
-    { wch: nameColumnWidth }, // ชื่อ - นามสกุล (dynamic width)
-  ];
-  
-  if (reportOptions.reportType === '3') {
-    // For type 3, add widths for the fixed columns
-    colWidths.push({ wch: 20 }); // ลายมือชื่อ
-    colWidths.push({ wch: 12 }); // เวลามา
-    colWidths.push({ wch: 20 }); // ลายมือชื่อ
-    colWidths.push({ wch: 12 }); // เวลากลับ
-  } else {
-    // For other report types, use existing logic with optimized widths
-      if (reportOptions.additionalFields.gender) colWidths.push({ wch: 6 }); // เพศ - very compact
-      if (reportOptions.additionalFields.citizenId) colWidths.push({ wch: 16 }); // บัตรประชาชน - compact
-      if (reportOptions.additionalFields.signature) colWidths.push({ wch: 16 }); // ลายมือชื่อ
-      if (reportOptions.additionalFields.signature2) colWidths.push({ wch: 16 }); // ลายมือชื่อ 2
-      if (reportOptions.additionalFields.guardianSignature) colWidths.push({ wch: 16 }); // ลายมือชื่อผู้ปกครอง
-      if (reportOptions.additionalFields.timeIn) colWidths.push({ wch: 12 }); // เวลามา - compact
-    if (reportOptions.additionalFields.timeOut) colWidths.push({ wch: 12 }); // เวลากลับ - compact
-      if (reportOptions.additionalFields.phone) colWidths.push({ wch: 16 }); // เบอร์โทร
-      if (reportOptions.additionalFields.gradeLevel) colWidths.push({ wch: 10 });
-      if (reportOptions.additionalFields.address) colWidths.push({ wch: 42 });
-      if (reportOptions.additionalFields.age) colWidths.push({ wch: 23 });
-      if (reportOptions.additionalFields.birthDate) colWidths.push({ wch: 18 });
-    
-    // Custom columns with calculated width (about 1 inch each)
-    for (let i = 0; i < customColumnCount; i++) {
-      colWidths.push({ wch: customColumnWidth });
-    }
-    
-    if (reportOptions.additionalFields.note) colWidths.push({ wch: 25 }); // หมายเหตุ - wider for notes
-  }
-  
-  ws['!cols'] = colWidths.map(c => ({ wch: Math.ceil(c.wch * 1.15) }));
+    // Column widths
+    const layout = excelLayout(reportOptions, tableData);
+    ws['!cols'] = layout.cols;
 
   // Set row heights for headers
   ws['!rows'] = Array(mainHeader.length).fill({ hpt: 24 });
   ws['!rows'][summaryRow - 1] = { hpt: 24 };
   ws['!rows'][tableHeaderRow - 1] = { hpt: 46 };
+  layout.heights.forEach((h, i) => { ws['!rows'][tableDataStartRow - 1 + i] = h; });
   
   // Generate file
   const wb = XLSX.utils.book_new();
@@ -379,63 +339,15 @@ export const generateStudentExcelPaginated = (filteredStudents: Student[], repor
     merges.push({ s: { r: summaryRow - 1, c: 0 }, e: { r: summaryRow - 1, c: allColumns.length - 1 } });
     ws['!merges'] = merges;
     
-    // Column Widths
-    const customColumnCount = reportOptions.customColumns || 0;
-    let nameColumnWidth: number;
-    let customColumnWidth: number;
-    
-    if (customColumnCount === 0) {
-      nameColumnWidth = 28;
-      customColumnWidth = 0;
-    } else if (customColumnCount <= 2) {
-      nameColumnWidth = 22;
-      customColumnWidth = 18;
-    } else if (customColumnCount <= 4) {
-      nameColumnWidth = 18;
-      customColumnWidth = 16;
-    } else {
-      nameColumnWidth = 16;
-      customColumnWidth = 14;
-    }
-    
-    const colWidths = [
-      { wch: 8 },
-      { wch: 12 },
-      { wch: nameColumnWidth },
-    ];
-    
-    if (reportOptions.reportType === '3') {
-      colWidths.push({ wch: 20 });
-      colWidths.push({ wch: 12 });
-      colWidths.push({ wch: 20 });
-      colWidths.push({ wch: 12 });
-    } else {
-      if (reportOptions.additionalFields.gender) colWidths.push({ wch: 6 });
-      if (reportOptions.additionalFields.citizenId) colWidths.push({ wch: 16 });
-      if (reportOptions.additionalFields.signature) colWidths.push({ wch: 16 });
-      if (reportOptions.additionalFields.signature2) colWidths.push({ wch: 16 });
-      if (reportOptions.additionalFields.guardianSignature) colWidths.push({ wch: 16 });
-      if (reportOptions.additionalFields.timeIn) colWidths.push({ wch: 12 });
-      if (reportOptions.additionalFields.timeOut) colWidths.push({ wch: 12 });
-      if (reportOptions.additionalFields.phone) colWidths.push({ wch: 16 });
-      if (reportOptions.additionalFields.gradeLevel) colWidths.push({ wch: 10 });
-      if (reportOptions.additionalFields.address) colWidths.push({ wch: 42 });
-      if (reportOptions.additionalFields.age) colWidths.push({ wch: 23 });
-      if (reportOptions.additionalFields.birthDate) colWidths.push({ wch: 18 });
-      
-      for (let i = 0; i < customColumnCount; i++) {
-        colWidths.push({ wch: customColumnWidth });
-      }
-      
-      if (reportOptions.additionalFields.note) colWidths.push({ wch: 25 });
-    }
-    
-    ws['!cols'] = colWidths.map(c => ({ wch: Math.ceil(c.wch * 1.15) }));
+    // Column widths
+    const layout = excelLayout(reportOptions, tableData);
+    ws['!cols'] = layout.cols;
 
     // Set row heights for headers
     ws['!rows'] = Array(mainHeader.length).fill({ hpt: 24 });
     ws['!rows'][summaryRow - 1] = { hpt: 24 };
     ws['!rows'][tableHeaderRow - 1] = { hpt: 46 };
+    layout.heights.forEach((h, i) => { ws['!rows'][tableDataStartRow - 1 + i] = h; });
     
     // Add sheet to workbook
     XLSX.utils.book_append_sheet(wb, ws, grade);
