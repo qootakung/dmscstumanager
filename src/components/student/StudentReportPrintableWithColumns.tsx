@@ -2,7 +2,8 @@
 import React from 'react';
 import type { Student, ReportOptions } from '@/types/student';
 import { getReportColumns, calculateAge, formatAddress, formatBirthDate } from '@/utils/studentReportUtils';
-import { loadColumnWidths } from '@/utils/columnWidthStorage';
+import ReportColGroup from '@/components/student/ReportColGroup';
+import { getColumnWidths, fixedTableStyle, totalWidth } from '@/utils/studentReportLayout';
 
 interface StudentReportPrintableWithColumnsProps {
   students: Student[];
@@ -15,26 +16,7 @@ const StudentReportPrintableWithColumns: React.FC<StudentReportPrintableWithColu
 }) => {
   const allColumns = getReportColumns(reportOptions);
   
-  // โหลดขนาดคอลัมน์ที่บันทึกไว้ - ใช้ค่าเริ่มต้นที่เหมาะสมกับเนื้อหา
-  const reportKey = `student_${reportOptions.reportType}_${reportOptions.classLevel}_${reportOptions.academicYear}`;
-  const defaultWidths = allColumns.map((column) => {
-    if (column === 'ลำดับที่') return 45; // บีบคอลัมน์ลำดับให้แคบ
-    if (column === 'รหัสนักเรียน') return 70; // รหัสนักเรียน
-    if (column === 'ชื่อ - นามสกุล') return 180; // ชื่อ-สกุล
-    if (column === 'เพศ') return 35; // บีบคอลัมน์เพศให้แคบมาก (แค่ ช/ญ)
-    if (column === 'ลายมือชื่อ') return 90; // ลายเซ็น
-    if (column === 'ลายเซ็นผู้ปกครอง') return 100; // ลายเซ็นผู้ปกครอง
-    if (column === 'เบอร์โทร') return 90; // เบอร์โทร
-    if (column === 'ระดับชั้น') return 70; // ระดับชั้น
-    if (column === 'อายุ') return 110; // อายุ - กว้างพอให้ "X ปี X เดือน X วัน" อยู่บรรทัดเดียว
-    if (column === 'เวลามา' || column === 'เวลากลับ') return 60; // เวลา
-    if (column === 'เลขบัตรประจำตัวประชาชน') return 120; // เลขบัตร
-    if (column === 'ที่อยู่') return 150; // ที่อยู่
-    if (column === 'วันเดือนปีเกิด') return 90; // วันเกิด
-    if (column === 'หมายเหตุ') return 80; // หมายเหตุ
-    return 80; // คอลัมน์อื่นๆ
-  });
-  const columnWidths = loadColumnWidths(reportKey, defaultWidths);
+  const columnWidths = getColumnWidths(reportOptions);
 
   const maleCount = students.filter(s => s.gender === 'ชาย').length;
   const femaleCount = students.filter(s => s.gender === 'หญิง').length;
@@ -59,26 +41,19 @@ const StudentReportPrintableWithColumns: React.FC<StudentReportPrintableWithColu
             overflow: visible !important;
           }
           .print-table {
-            width: 100% !important;
-            table-layout: auto !important;
+            width: min(${totalWidth(columnWidths)}px, 100%) !important;
+            table-layout: fixed !important;
             font-size: 16pt !important;
             font-family: 'TH SarabunPSK', 'TH Sarabun', 'Sarabun', sans-serif !important;
           }
           .print-table th,
           .print-table td {
-            width: auto !important;
-            min-width: unset !important;
-            max-width: none !important;
+            min-width: 0 !important;
             padding: 4px 6px !important;
             white-space: normal !important;
             word-break: keep-all !important;
             overflow-wrap: break-word !important;
             hyphens: none !important;
-          }
-          .print-table td.age-cell,
-          .print-table th.age-cell {
-            white-space: nowrap !important;
-            word-break: keep-all !important;
           }
           table, th, td {
             border: 1px solid #000 !important;
@@ -138,14 +113,15 @@ const StudentReportPrintableWithColumns: React.FC<StudentReportPrintableWithColu
       </div>
 
       <div className="overflow-auto print-container">
-        <table className="w-full border-collapse border border-black text-sm print-table" style={{ tableLayout: 'fixed' }}>
+        <table className="border-collapse border border-black text-sm print-table" style={fixedTableStyle(columnWidths)}>
+          <ReportColGroup widths={columnWidths} />
           <thead>
             <tr className="bg-gray-100">
               {allColumns.map((column, index) => (
                 <th 
                   key={index} 
                   className="border border-black px-2 py-1 text-center font-medium"
-                  style={{ width: `${columnWidths[index]}px`, minWidth: `${columnWidths[index]}px` }}
+                 
                 >
                   {column}
                 </th>
@@ -155,17 +131,17 @@ const StudentReportPrintableWithColumns: React.FC<StudentReportPrintableWithColu
           <tbody>
             {students.map((student, index) => (
               <tr key={student.id}>
-                <td className="border border-black px-2 py-1 text-center overflow-hidden" style={{ width: `${columnWidths[0]}px`, wordBreak: 'break-all' }}>{index + 1}</td>
-                <td className="border border-black px-2 py-1 text-center overflow-hidden" style={{ width: `${columnWidths[1]}px`, wordBreak: 'break-all' }}>{student.studentId}</td>
-                <td className="border border-black px-2 py-1 overflow-hidden" style={{ width: `${columnWidths[2]}px`, wordBreak: 'break-all' }}>{(student.titleTh || '')}{student.firstNameTh} {student.lastNameTh}</td>
+                <td className="border border-black px-2 py-1 text-center break-words">{index + 1}</td>
+                <td className="border border-black px-2 py-1 text-center break-words">{student.studentId}</td>
+                <td className="border border-black px-2 py-1 break-words">{(student.titleTh || '')}{student.firstNameTh} {student.lastNameTh}</td>
                 
                 {/* For type 3, add the fixed columns */}
                 {reportOptions.reportType === '3' && (
                   <>
-                    <td className="border border-black px-2 py-1" style={{ width: `${columnWidths[3]}px` }}></td>
-                    <td className="border border-black px-2 py-1" style={{ width: `${columnWidths[4]}px` }}></td>
-                    <td className="border border-black px-2 py-1" style={{ width: `${columnWidths[5]}px` }}></td>
-                    <td className="border border-black px-2 py-1" style={{ width: `${columnWidths[6]}px` }}></td>
+                    <td className="border border-black px-2 py-1"></td>
+                    <td className="border border-black px-2 py-1"></td>
+                    <td className="border border-black px-2 py-1"></td>
+                    <td className="border border-black px-2 py-1"></td>
                   </>
                 )}
                 
@@ -173,55 +149,55 @@ const StudentReportPrintableWithColumns: React.FC<StudentReportPrintableWithColu
                 {reportOptions.reportType !== '3' && (
                   <>
                     {reportOptions.additionalFields.gender && (
-                      <td className="border border-black px-2 py-1 text-center" style={{ width: `${columnWidths[allColumns.indexOf('เพศ')]}px` }}>{student.gender === 'ชาย' ? 'ช' : 'ญ'}</td>
+                      <td className="border border-black px-2 py-1 text-center">{student.gender === 'ชาย' ? 'ช' : 'ญ'}</td>
                     )}
                     {reportOptions.additionalFields.citizenId && (
-                      <td className="border border-black px-2 py-1 text-center" style={{ width: `${columnWidths[allColumns.indexOf('เลขบัตรประจำตัวประชาชน')]}px` }}>{student.citizenId}</td>
+                      <td className="border border-black px-2 py-1 text-center">{student.citizenId}</td>
                     )}
                     {reportOptions.additionalFields.signature && (
-                      <td className="border border-black px-2 py-1" style={{ width: `${columnWidths[allColumns.indexOf('ลายมือชื่อ')]}px` }}></td>
+                      <td className="border border-black px-2 py-1"></td>
                     )}
                     {reportOptions.additionalFields.signature2 && (() => {
                       const firstIndex = allColumns.indexOf('ลายมือชื่อ');
                       const secondIndex = allColumns.indexOf('ลายมือชื่อ', firstIndex + 1);
-                      return <td className="border border-black px-2 py-1" style={{ width: `${columnWidths[secondIndex]}px` }}></td>;
+                      return <td className="border border-black px-2 py-1"></td>;
                     })()}
                     {reportOptions.additionalFields.guardianSignature && (
-                      <td className="border border-black px-2 py-1" style={{ width: `${columnWidths[allColumns.indexOf('ลายเซ็นผู้ปกครอง')]}px` }}></td>
+                      <td className="border border-black px-2 py-1"></td>
                     )}
                     {reportOptions.additionalFields.timeIn && (
-                      <td className="border border-black px-2 py-1" style={{ width: `${columnWidths[allColumns.indexOf('เวลามา')]}px` }}></td>
+                      <td className="border border-black px-2 py-1"></td>
                     )}
                     {reportOptions.additionalFields.timeOut && (
-                      <td className="border border-black px-2 py-1" style={{ width: `${columnWidths[allColumns.indexOf('เวลากลับ')]}px` }}></td>
+                      <td className="border border-black px-2 py-1"></td>
                     )}
                     {reportOptions.additionalFields.phone && (
-                      <td className="border border-black px-2 py-1 text-center overflow-hidden" style={{ width: `${columnWidths[allColumns.indexOf('เบอร์โทร')]}px`, wordBreak: 'break-all' }}>{student.guardianPhone}</td>
+                      <td className="border border-black px-2 py-1 text-center break-words">{student.guardianPhone}</td>
                     )}
                     {reportOptions.additionalFields.gradeLevel && (
-                      <td className="border border-black px-2 py-1 text-center" style={{ width: `${columnWidths[allColumns.indexOf('ระดับชั้น')]}px` }}>{student.grade}</td>
+                      <td className="border border-black px-2 py-1 text-center">{student.grade}</td>
                     )}
                     {reportOptions.additionalFields.address && (
-                      <td className="border border-black px-2 py-1 overflow-hidden" style={{ width: `${columnWidths[allColumns.indexOf('ที่อยู่')]}px`, wordBreak: 'break-all' }}>{formatAddress(student)}</td>
+                      <td className="border border-black px-2 py-1 break-words">{formatAddress(student)}</td>
                     )}
                     {reportOptions.additionalFields.age && (
-                      <td className="age-cell border border-black px-2 py-1 text-center" style={{ width: `${columnWidths[allColumns.indexOf('อายุ')]}px`, whiteSpace: 'nowrap', wordBreak: 'keep-all' }}>{calculateAge(student.birthDate)}</td>
+                      <td className="border border-black px-2 py-1 text-center">{calculateAge(student.birthDate)}</td>
                     )}
                     {reportOptions.additionalFields.birthDate && (
-                      <td className="border border-black px-2 py-1 text-center" style={{ width: `${columnWidths[allColumns.indexOf('วันเดือนปีเกิด')]}px` }}>{formatBirthDate(student.birthDate)}</td>
+                      <td className="border border-black px-2 py-1 text-center">{formatBirthDate(student.birthDate)}</td>
                     )}
 
                     {/* Custom empty columns */}
                     {Array.from({ length: reportOptions.customColumns || 0 }).map((_, colIndex) => {
                       const columnIndex = allColumns.length - (reportOptions.additionalFields.note ? 1 : 0) - (reportOptions.customColumns || 0) + colIndex;
                       return (
-                        <td key={`custom-${colIndex}`} className="border border-black px-2 py-1" style={{ width: `${columnWidths[columnIndex]}px` }}></td>
+                        <td key={`custom-${colIndex}`} className="border border-black px-2 py-1"></td>
                       );
                     })}
 
                     {/* Note column at the end */}
                     {reportOptions.additionalFields.note && (
-                      <td className="border border-black px-2 py-1" style={{ width: `${columnWidths[allColumns.length - 1]}px` }}></td>
+                      <td className="border border-black px-2 py-1"></td>
                     )}
                   </>
                 )}

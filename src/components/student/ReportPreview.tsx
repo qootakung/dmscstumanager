@@ -2,6 +2,8 @@
 import React from 'react';
 import type { Student, ReportOptions } from '@/types/student';
 import { getReportColumns, calculateAge, formatAddress, formatBirthDate } from '@/utils/studentReportUtils';
+import ReportColGroup from '@/components/student/ReportColGroup';
+import { getColumnWidths, fixedTableStyle } from '@/utils/studentReportLayout';
 
 interface ReportPreviewProps {
   students: Student[];
@@ -57,7 +59,8 @@ const ReportPreview: React.FC<ReportPreviewProps> = ({ students, reportOptions }
       </div>
 
       <div className="overflow-auto max-h-96">
-        <table className="w-full border-collapse border border-black text-sm">
+        <table className="border-collapse border border-black text-sm break-words" style={fixedTableStyle(getColumnWidths(reportOptions))}>
+          <ReportColGroup widths={getColumnWidths(reportOptions)} />
           <thead>
             <tr className="bg-gray-100">
               {allColumns.map((column, index) => (

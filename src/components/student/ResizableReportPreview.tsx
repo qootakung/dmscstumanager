@@ -3,7 +3,9 @@ import React, { useState, useEffect } from 'react';
 import type { Student, ReportOptions } from '@/types/student';
 import { getReportColumns, calculateAge, formatAddress, formatBirthDate } from '@/utils/studentReportUtils';
 import { ResizableTable, ResizableTh, ResizableTd } from '@/components/ui/resizable-table';
-import { saveColumnWidths, loadColumnWidths, saveColumnsLocked, loadColumnsLocked } from '@/utils/columnWidthStorage';
+import { saveColumnWidths, saveColumnsLocked, loadColumnsLocked } from '@/utils/columnWidthStorage';
+import ReportColGroup from '@/components/student/ReportColGroup';
+import { getColumnWidths, getDefaultColumnWidths, columnLayoutKey, fixedTableStyle } from '@/utils/studentReportLayout';
 import { Button } from '@/components/ui/button';
 import { Lock, Unlock, RotateCcw } from 'lucide-react';
 
@@ -17,39 +19,16 @@ const ResizableReportPreview: React.FC<ResizableReportPreviewProps> = ({ student
 
   const allColumns = getReportColumns(reportOptions);
   
-  // กำหนดความกว้างเริ่มต้นตามชนิดของคอลัมน์
-  const getDefaultWidths = () => allColumns.map((column) => {
-    if (column === 'ลำดับที่') return 45; // บีบคอลัมน์ลำดับให้แคบ
-    if (column === 'รหัสนักเรียน') return 70; // รหัสนักเรียน
-    if (column === 'ชื่อ - นามสกุล') return 180; // ชื่อ-สกุล
-    if (column === 'เพศ') return 35; // บีบคอลัมน์เพศให้แคบมาก (แค่ ช/ญ)
-    if (column === 'ลายมือชื่อ') return 90; // ลายเซ็น
-    if (column === 'ลายเซ็นผู้ปกครอง') return 100; // ลายเซ็นผู้ปกครอง
-    if (column === 'เบอร์โทร') return 90; // เบอร์โทร
-    if (column === 'ระดับชั้น') return 70; // ระดับชั้น
-    if (column === 'อายุ') return 45; // อายุ
-    if (column === 'เวลามา' || column === 'เวลากลับ') return 60; // เวลา
-    if (column === 'เลขบัตรประจำตัวประชาชน') return 120; // เลขบัตร
-    if (column === 'ที่อยู่') return 150; // ที่อยู่
-    if (column === 'วันเดือนปีเกิด') return 90; // วันเกิด
-    if (column === 'หมายเหตุ') return 80; // หมายเหตุ
-    return 80; // คอลัมน์อื่นๆ
-  });
-
-  const reportKey = `student_${reportOptions.reportType}_${reportOptions.classLevel}_${reportOptions.academicYear}`;
-  const [columnWidths, setColumnWidths] = useState<number[]>(() => 
-    loadColumnWidths(reportKey, getDefaultWidths())
-  );
+  const reportKey = columnLayoutKey(reportOptions);
+  const [columnWidths, setColumnWidths] = useState<number[]>(() => getColumnWidths(reportOptions));
   const [isLocked, setIsLocked] = useState<boolean>(() => 
     loadColumnsLocked(reportKey)
   );
 
   useEffect(() => {
-    const defaultWidths = getDefaultWidths();
-    const savedWidths = loadColumnWidths(reportKey, defaultWidths);
-    setColumnWidths(savedWidths);
+    setColumnWidths(getColumnWidths(reportOptions));
     setIsLocked(loadColumnsLocked(reportKey));
-  }, [reportOptions.reportType, reportOptions.classLevel, reportOptions.academicYear, allColumns.length]);
+  }, [reportKey]);
 
   const toggleLock = () => {
     const newLockState = !isLocked;
@@ -58,7 +37,7 @@ const ResizableReportPreview: React.FC<ResizableReportPreviewProps> = ({ student
   };
 
   const resetColumnWidths = () => {
-    const defaultWidths = getDefaultWidths();
+    const defaultWidths = getDefaultColumnWidths(reportOptions);
     setColumnWidths(defaultWidths);
     saveColumnWidths(reportKey, defaultWidths);
   };
@@ -71,6 +50,8 @@ const ResizableReportPreview: React.FC<ResizableReportPreviewProps> = ({ student
       return updated;
     });
   };
+
+  const widths = columnWidths.length === allColumns.length ? columnWidths : getColumnWidths(reportOptions);
 
   const maleCount = students.filter(s => s.gender === 'ชาย').length;
   const femaleCount = students.filter(s => s.gender === 'หญิง').length;
@@ -156,7 +137,8 @@ const ResizableReportPreview: React.FC<ResizableReportPreviewProps> = ({ student
       </div>
 
       <div className="overflow-auto max-h-96">
-        <ResizableTable className="text-sm">
+        <ResizableTable className="text-sm break-words" style={fixedTableStyle(widths)}>
+          <ReportColGroup widths={widths} />
           <thead>
             <tr className="bg-gray-100">
               {allColumns.map((column, index) => (

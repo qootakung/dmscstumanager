@@ -3,6 +3,8 @@ import { Button } from '@/components/ui/button';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { Student, ReportOptions } from '@/types/student';
 import { getReportColumns, calculateAge, formatAddress, formatBirthDate, sortGrades } from '@/utils/studentReportUtils';
+import ReportColGroup from '@/components/student/ReportColGroup';
+import { getColumnWidths, fixedTableStyle } from '@/utils/studentReportLayout';
 
 interface PaginatedReportPreviewProps {
   students: Student[];
@@ -115,7 +117,8 @@ const PaginatedReportPreview: React.FC<PaginatedReportPreviewProps> = ({ student
 
       {/* Table */}
       <div className="overflow-auto max-h-96">
-        <table className="w-full border-collapse border border-black text-sm">
+        <table className="border-collapse border border-black text-sm break-words" style={fixedTableStyle(getColumnWidths(reportOptions))}>
+          <ReportColGroup widths={getColumnWidths(reportOptions)} />
           <thead>
             <tr className="bg-gray-100">
               {allColumns.map((column, index) => (
