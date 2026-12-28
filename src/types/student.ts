@@ -74,6 +74,8 @@ export interface ReportOptions {
   customColumns: number;
   customColumn1?: string;
   customColumn2?: string;
+  showDate?: boolean;
+  selectedDate?: string;
 }
 
 export interface StudentHealthRecord {
