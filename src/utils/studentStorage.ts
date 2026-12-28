@@ -4,14 +4,21 @@ import { supabase } from '@/integrations/supabase/client';
 
 // Student data management
 export const getStudents = async (): Promise<Student[]> => {
-  const { data, error } = await supabase.from('students').select('*');
-  if (error) {
-    console.error('Error fetching students:', error);
-    return [];
+  // Supabase ส่งได้ครั้งละไม่เกิน 1000 แถว จึงดึงทีละชุดจนครบ
+  const data: Student[] = [];
+  for (let from = 0; ; ) {
+    const { data: page, error } = await supabase.from('students').select('*').order('id').range(from, from + 999);
+    if (error) {
+      console.error('Error fetching students:', error);
+      return [];
+    }
+    if (!page?.length) break;
+    data.push(...(page as Student[]));
+    from += page.length;
   }
   
   // Sort students by studentId: 3 digits first, then 4 digits
-  const sortedData = (data as Student[]).sort((a, b) => {
+  const sortedData = data.sort((a, b) => {
     const aId = a.studentId;
     const bId = b.studentId;
     
