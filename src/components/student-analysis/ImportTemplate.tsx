@@ -221,7 +221,7 @@ const ImportTemplate: React.FC = () => {
                 <Button
                   key={grade}
                   onClick={() => downloadTemplate(grade)}
-                  className="bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white shadow-md h-auto py-3 px-4 flex flex-col items-center gap-2"
+                  className=" bg-slate-700 hover:bg-slate-800 text-white shadow-md h-auto py-3 px-4 flex flex-col items-center gap-2"
                   disabled={gradeStudents.length === 0}
                 >
                   <div className="text-lg font-bold">{grade}</div>
