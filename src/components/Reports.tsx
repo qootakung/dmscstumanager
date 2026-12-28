@@ -2,7 +2,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Download, Printer, GraduationCap, Settings, FileUp } from 'lucide-react';
+import { Download, Printer, Scale, GraduationCap, Settings, FileUp } from 'lucide-react';
 import { getStudents } from '@/utils/studentStorage';
 import type { Student, ReportOptions } from '@/types/student';
 import { generateStudentExcel, generateStudentExcelPaginated } from '@/utils/studentReportExcel';
@@ -42,6 +42,7 @@ const Reports: React.FC = () => {
     customColumn2: '',
     showDate: false,
     selectedDate: '',
+    fitPage: localStorage.getItem('studentReportFitPage') === '1',
   });
   const [students, setStudents] = useState<Student[]>([]);
   const [loaded, setLoaded] = useState(false);
@@ -75,6 +76,12 @@ const Reports: React.FC = () => {
       }
       return { ...prev, [field]: value };
     });
+  };
+
+  const setFitPage = (fitPage: boolean) => {
+    localStorage.setItem('studentReportFitPage', fitPage ? '1' : '0');
+    setReportOptions(prev => ({ ...prev, fitPage }));
+    if (fitPage) setIsResizableMode(false);
   };
 
   const handleAdditionalFieldChange = (field: keyof ReportOptions['additionalFields'], checked: boolean) => {
@@ -158,6 +165,15 @@ const Reports: React.FC = () => {
               onAdditionalFieldChange={handleAdditionalFieldChange}
             >
               <Button
+                onClick={() => setFitPage(!reportOptions.fitPage)}
+                variant={reportOptions.fitPage ? "default" : "outline"}
+                size="sm"
+                aria-pressed={!!reportOptions.fitPage}
+              >
+                <Scale className="w-4 h-4 mr-2" />
+                สมดุลเต็มหน้า
+              </Button>
+              <Button
                 onClick={() => {
                   setIsPaginatedMode(!isPaginatedMode);
                   setIsResizableMode(false);
@@ -169,7 +185,10 @@ const Reports: React.FC = () => {
                 {isPaginatedMode ? 'ปิดโหมดแยกหน้า' : 'โหมดแยกหน้า'}
               </Button>
               <Button
-                onClick={() => setIsResizableMode(!isResizableMode)}
+                onClick={() => {
+                  if (!isResizableMode) setFitPage(false);
+                  setIsResizableMode(!isResizableMode);
+                }}
                 variant={isResizableMode ? "default" : "outline"}
                 size="sm"
                 disabled={isPaginatedMode}
