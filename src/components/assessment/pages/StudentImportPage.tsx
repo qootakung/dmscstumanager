@@ -62,7 +62,7 @@ export const StudentImportPage = () => {
   return (
     <div className="space-y-6">
       <div className="text-center mb-8">
-        <h2 className="text-3xl font-bold text-slate-800 mb-3">
+        <h2 className="text-3xl font-bold bg-gradient-to-r from-indigo-500 to-purple-600 bg-clip-text text-transparent mb-3">
           นำเข้าข้อมูลนักเรียน
         </h2>
         <p className="text-gray-600 text-lg">
@@ -70,7 +70,7 @@ export const StudentImportPage = () => {
         </p>
       </div>
 
-      <Card className="border-0 shadow-lg bg-slate-50 ">
+      <Card className="border-0 shadow-lg bg-gradient-to-br from-indigo-50 to-purple-50">
         <CardHeader className="pb-4">
           <CardTitle className="flex items-center gap-2 text-xl text-gray-700">
             <UserPlus className="h-6 w-6" />
@@ -149,9 +149,9 @@ export const StudentImportPage = () => {
                 htmlFor="file-upload"
                 className={`
                   flex items-center justify-center gap-2 h-12 px-4 py-2 
-                   bg-slate-700  
-                  text-white rounded-md cursor-pointer hover:bg-slate-800 
-                   transition-all duration-200
+                  bg-gradient-to-r from-indigo-500 to-purple-600 
+                  text-white rounded-md cursor-pointer hover:from-indigo-600 
+                  hover:to-purple-700 transition-all duration-200
                   ${isUploading ? 'opacity-50 cursor-not-allowed' : ''}
                 `}
               >

@@ -385,7 +385,7 @@ const CompetencyPage: React.FC<CompetencyPageProps> = ({ competencyNumber, title
           <Button 
             onClick={handleSave} 
             disabled={isLoading}
-            className=" bg-slate-700 hover:bg-slate-800 "
+            className="bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700"
           >
             <Save className="w-4 h-4 mr-2" />
             บันทึก
