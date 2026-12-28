@@ -76,7 +76,7 @@ const CurriculumIndicators: React.FC<CurriculumIndicatorsProps> = ({ gradeLevel,
       </div>
 
       <Card>
-        <CardHeader className=" bg-slate-700 text-white rounded-t-lg">
+        <CardHeader className="bg-gradient-to-r from-pink-500 to-rose-500 text-white rounded-t-lg">
           <CardTitle className="text-xl text-center">
             ตัวชี้วัดชั้นปี ชั้นประถมศึกษาปีที่ {gradeLevel.replace('ป.', '')}
           </CardTitle>
@@ -94,7 +94,7 @@ const CurriculumIndicators: React.FC<CurriculumIndicatorsProps> = ({ gradeLevel,
 
             return (
               <div key={group.id} className="mb-6">
-                <h2 className="text-lg font-bold bg-slate-50 p-3 rounded-lg border border-pink-200 mb-3">
+                <h2 className="text-lg font-bold bg-gradient-to-r from-pink-100 to-rose-100 p-3 rounded-lg border border-pink-200 mb-3">
                   {group.name} ({groupCount} ตัวชี้วัด)
                 </h2>
                 {items.map((item, idx) => (

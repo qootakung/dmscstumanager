@@ -94,7 +94,7 @@ const Index = () => {
   const isAdmin = currentUser.role === 'admin';
 
   return (
-    <div className="min-h-screen bg-slate-50 ">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
       {/* Header */}
       <header className="bg-white shadow-lg border-b">
         <div className="container mx-auto px-4 py-4 flex justify-between items-center">

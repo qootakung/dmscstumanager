@@ -582,7 +582,7 @@ const IndicatorScoreEntry: React.FC<IndicatorScoreEntryProps> = ({
 
           {/* Score Entry Table */}
           <Card className="border-2 shadow-md">
-            <CardHeader className=" bg-slate-700 text-white py-3 rounded-t-lg">
+            <CardHeader className="bg-gradient-to-r from-teal-600 to-cyan-600 text-white py-3 rounded-t-lg">
               <CardTitle className="text-base">ตารางกรอกคะแนนตามตัวชี้วัด (คะแนนเต็มต่อตัวชี้วัด: {scoreData.maxScorePerIndicator})</CardTitle>
             </CardHeader>
             <CardContent className="p-0">

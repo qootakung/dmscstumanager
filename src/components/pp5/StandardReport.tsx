@@ -370,7 +370,7 @@ const StandardReport: React.FC<StandardReportProps> = ({
         <>
           {/* Page 1 Preview: Score by Strand */}
           <Card className="border-2 shadow-md">
-            <CardHeader className=" bg-slate-700 text-white py-3 rounded-t-lg">
+            <CardHeader className="bg-gradient-to-r from-cyan-600 to-blue-600 text-white py-3 rounded-t-lg">
               <CardTitle className="text-base">หน้าที่ 1: คะแนนตามสาระ/มาตรฐาน</CardTitle>
             </CardHeader>
             <CardContent className="p-0">
@@ -432,7 +432,7 @@ const StandardReport: React.FC<StandardReportProps> = ({
 
           {/* Page 2 Preview: Summary */}
           <Card className="border-2 shadow-md">
-            <CardHeader className=" bg-slate-700 text-white py-3 rounded-t-lg">
+            <CardHeader className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white py-3 rounded-t-lg">
               <CardTitle className="text-base">หน้าที่ 2: สรุปผลรวม ระดับ และเกณฑ์</CardTitle>
             </CardHeader>
             <CardContent className="p-0">

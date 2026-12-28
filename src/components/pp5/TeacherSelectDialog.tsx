@@ -103,7 +103,7 @@ const TeacherSelectDialog: React.FC<TeacherSelectDialogProps> = ({
                   onClick={() => handleSelect(teacher)}
                 >
                   <div className="flex items-center gap-3 w-full">
-                    <div className="w-10 h-10 rounded-full from-primary/20 to-primary/10 flex items-center justify-center">
+                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary/20 to-primary/10 flex items-center justify-center">
                       <User className="w-5 h-5 text-primary" />
                     </div>
                     <div className="flex-1 text-left">

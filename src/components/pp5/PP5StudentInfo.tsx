@@ -108,7 +108,7 @@ const PP5StudentInfo: React.FC<PP5StudentInfoProps> = ({
     return (
       <div className="space-y-4">
         {/* Header */}
-        <Card className="border-0 shadow-lg from-primary to-primary/80">
+        <Card className="border-0 shadow-lg bg-gradient-to-r from-primary to-primary/80">
           <CardHeader className="pb-2">
             <div className="flex items-center justify-between">
               <Button 

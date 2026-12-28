@@ -161,7 +161,7 @@ const FixGrades: React.FC<Props> = ({ selectedGrade, selectedSemester, selectedA
 
   return (
     <div className="space-y-4">
-      <Card className="border-0 shadow-lg bg-slate-700 ">
+      <Card className="border-0 shadow-lg bg-gradient-to-r from-rose-600 to-red-700">
         <CardHeader className="pb-2">
           <div className="flex items-center justify-between">
             <Button variant="ghost" onClick={onBack} className="text-white hover:bg-white/20">
