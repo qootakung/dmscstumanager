@@ -1,3 +1,4 @@
+import { formatThaiDate } from '@/utils/teacherReportExcel';
 
 import * as XLSX from 'xlsx-js-style';
 import { saveAs } from 'file-saver';
@@ -37,9 +38,7 @@ const getStudentRow = (student: Student, index: number, reportOptions: ReportOpt
     `${student.titleTh || ''}${student.firstNameTh || ''} ${student.lastNameTh || ''}`.trim(),
   ];
 
-  if (reportOptions.reportType === '3') return [...row, '', '', '', ''];
-
-  const fieldOrder: StudentReportField[] = reportOptions.reportType === '2'
+  const fieldOrder: StudentReportField[] = reportOptions.reportType !== '1'
     ? ['gender', 'citizenId', 'signature', 'timeIn', 'signature2', 'timeOut', 'guardianSignature', 'phone', 'gradeLevel', 'address', 'age', 'birthDate']
     : ['gender', 'citizenId', 'signature', 'signature2', 'guardianSignature', 'timeIn', 'timeOut', 'phone', 'gradeLevel', 'address', 'age', 'birthDate'];
 
@@ -121,6 +120,10 @@ export const generateStudentExcel = (filteredStudents: Student[], reportOptions:
     ];
   }
   
+  if (reportOptions.showDate && reportOptions.selectedDate) {
+    mainHeader.push([`วันที่ ${formatThaiDate(reportOptions.selectedDate)}`]);
+  }
+
   XLSX.utils.sheet_add_aoa(ws, mainHeader, { origin: 'A1' });
   
   // Apply styles to headers - first header is bold, second header is normal for type 3
@@ -279,6 +282,10 @@ export const generateStudentExcelPaginated = (filteredStudents: Student[], repor
       ];
     }
     
+    if (reportOptions.showDate && reportOptions.selectedDate) {
+      mainHeader.push([`วันที่ ${formatThaiDate(reportOptions.selectedDate)}`]);
+    }
+
     XLSX.utils.sheet_add_aoa(ws, mainHeader, { origin: 'A1' });
     
     // Apply styles to headers

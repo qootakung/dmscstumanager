@@ -14,13 +14,8 @@ export const sortGrades = (grades: string[]): string[] => {
 export const getReportColumns = (reportOptions: ReportOptions) => {
   const baseColumns = ['ลำดับที่', 'รหัสนักเรียน', 'ชื่อ - นามสกุล'];
   
-  // For "Other Registration Form" type, add fixed additional columns
-  if (reportOptions.reportType === '3') {
-    return [...baseColumns, 'ลายมือชื่อ', 'เวลามา', 'ลายมือชื่อ', 'เวลากลับ'];
-  }
-  
-  // For "Meeting Registration Form" type, order signature and time columns together
-  if (reportOptions.reportType === '2') {
+  // แบบลงทะเบียน (ประชุม/อื่นๆ): order signature and time columns together
+  if (reportOptions.reportType !== '1') {
     const additionalColumns = [];
     if (reportOptions.additionalFields.gender) additionalColumns.push('เพศ');
     if (reportOptions.additionalFields.citizenId) additionalColumns.push('เลขบัตรประจำตัวประชาชน');
