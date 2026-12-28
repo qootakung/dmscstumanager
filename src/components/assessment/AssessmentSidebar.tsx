@@ -1,16 +1,5 @@
 import React from 'react';
 import {
-  Sidebar,
-  SidebarContent,
-  SidebarGroup,
-  SidebarGroupContent,
-  SidebarGroupLabel,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  SidebarTrigger,
-} from '@/components/ui/sidebar';
-import {
   FileText,
   NotebookPen,
   BookOpen,
@@ -18,7 +7,6 @@ import {
   Info,
   Target,
   BarChart3,
-  ChevronRight,
   UserPlus,
 } from 'lucide-react';
 
@@ -67,120 +55,57 @@ const competencyItems = [
 ];
 
 export function AssessmentSidebar({ activeSection, onSectionChange }: AssessmentSidebarProps) {
+  const sections = [
+    { label: 'เมนูหลัก', items: menuItems.map(({ id, title, icon }) => ({ id, title, icon })) },
+    { label: 'สมรรถนะ', items: competencyItems.map((c) => ({ ...c, icon: Target })) },
+    {
+      label: 'รายงาน',
+      items: [
+        { id: 'summary', title: 'สรุปผลการประเมินรายชั้นเรียน', icon: BarChart3 },
+        { id: 'student-report', title: 'สรุปผลการประเมินรายชั้นปี', icon: UserPlus },
+      ],
+    },
+  ];
+
   return (
-    <Sidebar className="w-72 border-r border-gray-200 bg-white/90 backdrop-blur-sm">
-      <SidebarTrigger className="m-2 self-end" />
-      
-      <SidebarContent className="p-4">
-        {/* Main Navigation */}
-        <SidebarGroup>
-          <SidebarGroupLabel className="text-lg font-semibold text-gray-800 mb-4">
-            เมนูหลัก
-          </SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu className="space-y-2">
-              {menuItems.map((item) => (
-                <SidebarMenuItem key={item.id}>
-                  <SidebarMenuButton
-                    onClick={() => onSectionChange(item.id)}
-                    className={`
-                      w-full flex items-center gap-3 p-3 rounded-lg transition-all duration-200
-                      ${activeSection === item.id 
-                        ? `${item.bgColor} ${item.color} border-l-4 border-current shadow-sm` 
-                        : 'hover:bg-gray-50 text-gray-700'
-                      }
-                    `}
-                  >
-                    <item.icon className="h-5 w-5" />
-                    <span className="font-medium">{item.title}</span>
-                    {activeSection === item.id && (
-                      <ChevronRight className="h-4 w-4 ml-auto" />
-                    )}
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+    <>
+      {/* มือถือ: เลือกหัวข้อจากรายการ */}
+      <div className="md:hidden p-3 bg-white border-b print:hidden">
+        <select
+          aria-label="เลือกหัวข้อแบบประเมิน"
+          value={activeSection}
+          onChange={(e) => onSectionChange(e.target.value)}
+          className="w-full rounded-md border border-slate-300 bg-white p-2 text-sm"
+        >
+          {sections.map((group) => (
+            <optgroup key={group.label} label={group.label}>
+              {group.items.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
+            </optgroup>
+          ))}
+        </select>
+      </div>
 
-        {/* Competency Sections */}
-        <SidebarGroup className="mt-6">
-          <SidebarGroupLabel className="text-lg font-semibold text-gray-800 mb-4">
-            สมรรถนะ
-          </SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu className="space-y-2">
-              {competencyItems.map((item, index) => (
-                <SidebarMenuItem key={item.id}>
-                  <SidebarMenuButton
-                    onClick={() => onSectionChange(item.id)}
-                    className={`
-                      w-full flex items-center gap-3 p-3 rounded-lg transition-all duration-200
-                      ${activeSection === item.id 
-                        ? 'bg-indigo-50 text-indigo-600 border-l-4 border-indigo-600 shadow-sm' 
-                        : 'hover:bg-gray-50 text-gray-700'
-                      }
-                    `}
-                  >
-                    <Target className="h-5 w-5" />
-                    <span className="font-medium">{item.title}</span>
-                    {activeSection === item.id && (
-                      <ChevronRight className="h-4 w-4 ml-auto" />
-                    )}
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
-
-        {/* Summary Section */}
-        <SidebarGroup className="mt-6">
-          <SidebarGroupLabel className="text-lg font-semibold text-gray-800 mb-4">
-            รายงาน
-          </SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu className="space-y-2">
-              <SidebarMenuItem>
-                <SidebarMenuButton
-                  onClick={() => onSectionChange('summary')}
-                  className={`
-                    w-full flex items-center gap-3 p-3 rounded-lg transition-all duration-200
-                    ${activeSection === 'summary' 
-                      ? 'bg-emerald-50 text-emerald-600 border-l-4 border-emerald-600 shadow-sm' 
-                      : 'hover:bg-gray-50 text-gray-700'
-                    }
-                  `}
-                >
-                  <BarChart3 className="h-5 w-5" />
-                  <span className="font-medium">สรุปผลการประเมินรายชั้นเรียน</span>
-                  {activeSection === 'summary' && (
-                    <ChevronRight className="h-4 w-4 ml-auto" />
-                  )}
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-              <SidebarMenuItem>
-                <SidebarMenuButton
-                  onClick={() => onSectionChange('student-report')}
-                  className={`
-                    w-full flex items-center gap-3 p-3 rounded-lg transition-all duration-200
-                    ${activeSection === 'student-report' 
-                      ? 'bg-blue-50 text-blue-600 border-l-4 border-blue-600 shadow-sm' 
-                      : 'hover:bg-gray-50 text-gray-700'
-                    }
-                  `}
-                >
-                  <UserPlus className="h-5 w-5" />
-                  <span className="font-medium">สรุปผลการประเมินรายชั้นปี</span>
-                  {activeSection === 'student-report' && (
-                    <ChevronRight className="h-4 w-4 ml-auto" />
-                  )}
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
-      </SidebarContent>
-    </Sidebar>
+      <nav className="hidden md:block w-60 shrink-0 bg-white border-r border-gray-200 p-3 space-y-5 print:hidden">
+        {sections.map((group) => (
+          <div key={group.label}>
+            <p className="px-2 mb-1 text-sm font-semibold text-gray-500">{group.label}</p>
+            {group.items.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => onSectionChange(item.id)}
+                aria-current={activeSection === item.id ? 'page' : undefined}
+                className={`w-full flex items-center gap-2 rounded-md px-2 py-2 text-left text-sm ${
+                  activeSection === item.id ? 'bg-slate-100 font-semibold text-slate-900' : 'text-slate-700 hover:bg-slate-50'
+                }`}
+              >
+                <item.icon className="h-4 w-4 shrink-0" />
+                {item.title}
+              </button>
+            ))}
+          </div>
+        ))}
+      </nav>
+    </>
   );
 }
