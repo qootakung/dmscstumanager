@@ -26,9 +26,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
+  DropdownMenuLabel,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
@@ -108,17 +106,17 @@ const Index = () => {
   const isAdmin = currentUser.role === 'admin';
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
+    <div className="min-h-screen bg-slate-50 ">
       {/* Header */}
       <header className="bg-white shadow-lg border-b">
-        <div className="container mx-auto px-4 py-4 flex flex-wrap gap-2 justify-between items-center">
+        <div className="container mx-auto px-3 md:px-4 py-3 md:py-4 flex flex-wrap gap-2 justify-between items-center">
           <div className="flex items-center space-x-4">
-            <h1 className="text-xl font-bold text-school-primary">
+            <h1 className="text-base md:text-xl font-bold text-school-primary">
               ระบบจัดการข้อมูลโรงเรียนบ้านดอนมูล
             </h1>
           </div>
           <div className="flex flex-wrap items-center gap-2 md:gap-4">
-            <span className="text-sm text-muted-foreground">
+            <span className="hidden sm:inline text-sm text-muted-foreground">
               สวัสดี, {currentUser.username}
             </span>
             {!isAdmin && (
@@ -152,11 +150,11 @@ const Index = () => {
         {/* Navigation Menu */}
         <div className="border-t bg-gray-50">
           <div className="container mx-auto px-4 py-2">
-            <div className="flex flex-wrap items-center gap-1">
+            <div className="flex flex-wrap items-center gap-0 md:gap-1">
               <Button 
                 variant="ghost" 
                 onClick={() => setActiveTab('dashboard')}
-                className={`px-6 ${activeTab === 'dashboard' ? 'bg-school-primary text-white' : ''}`}
+                className={`px-2 md:px-6 text-[13px] md:text-sm ${activeTab === 'dashboard' ? 'bg-school-primary text-white' : ''}`}
               >
                 หน้าแรก
               </Button>
@@ -166,19 +164,15 @@ const Index = () => {
                 <DropdownMenuTrigger asChild>
                   <Button 
                     variant="ghost" 
-                    className="px-6 flex items-center gap-1"
+                    className="px-2 md:px-6 text-[13px] md:text-sm flex items-center gap-1"
                   >
                     จัดการข้อมูล
                     <ChevronDown className="h-4 w-4" />
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent className="w-56 bg-white border border-gray-200 shadow-lg">
+                <DropdownMenuContent align="start" className="w-60 max-h-[70vh] overflow-y-auto bg-white border border-gray-200 shadow-lg">
                   {/* ข้อมูลนักเรียน Submenu */}
-                  <DropdownMenuSub>
-                    <DropdownMenuSubTrigger className="cursor-pointer">
-                      ข้อมูลนักเรียน
-                    </DropdownMenuSubTrigger>
-                    <DropdownMenuSubContent className="bg-white border border-gray-200 shadow-lg">
+                  <DropdownMenuLabel className="text-xs text-muted-foreground">ข้อมูลนักเรียน</DropdownMenuLabel>
                       <DropdownMenuItem 
                         className="cursor-pointer"
                         onClick={() => setActiveTab('students')}
@@ -239,8 +233,6 @@ const Index = () => {
                       >
                         แบบบันทึกการเยี่ยมบ้าน
                       </DropdownMenuItem>
-                    </DropdownMenuSubContent>
-                  </DropdownMenuSub>
                   
                   <DropdownMenuSeparator />
                   
@@ -255,11 +247,7 @@ const Index = () => {
                   <DropdownMenuSeparator />
                   
                   {/* บัญชีการเงิน Submenu */}
-                  <DropdownMenuSub>
-                    <DropdownMenuSubTrigger className="cursor-pointer">
-                      บัญชีการเงิน
-                    </DropdownMenuSubTrigger>
-                    <DropdownMenuSubContent className="bg-white border border-gray-200 shadow-lg">
+                  <DropdownMenuLabel className="text-xs text-muted-foreground">บัญชีการเงิน</DropdownMenuLabel>
                       <DropdownMenuItem 
                         className="cursor-pointer"
                         onClick={() => window.open('https://budgetdm.vercel.app/', '_blank', 'noopener,noreferrer')}
@@ -278,8 +266,6 @@ const Index = () => {
                       >
                         รายงานการเงิน
                       </DropdownMenuItem>
-                    </DropdownMenuSubContent>
-                  </DropdownMenuSub>
                 </DropdownMenuContent>
               </DropdownMenu>
 
@@ -288,7 +274,7 @@ const Index = () => {
                 <DropdownMenuTrigger asChild>
                   <Button 
                     variant="ghost" 
-                    className="px-6 flex items-center gap-1"
+                    className="px-2 md:px-6 text-[13px] md:text-sm flex items-center gap-1"
                   >
                     รายงาน
                     <ChevronDown className="h-4 w-4" />
@@ -314,7 +300,7 @@ const Index = () => {
                 <Button 
                   variant="ghost" 
                   onClick={() => setActiveTab('admin')}
-                  className={`px-6 ${activeTab === 'admin' ? 'bg-school-primary text-white' : ''}`}
+                  className={`px-2 md:px-6 text-[13px] md:text-sm ${activeTab === 'admin' ? 'bg-school-primary text-white' : ''}`}
                 >
                   จัดการระบบ
                 </Button>
@@ -325,7 +311,7 @@ const Index = () => {
       </header>
 
       {/* Main Content */}
-      <main className="container mx-auto px-4 py-6">
+      <main className="container mx-auto px-2 md:px-4 py-3 md:py-6">
         <div className="w-full">
           {activeTab === 'dashboard' && <Dashboard />}
           {activeTab === 'students' && <StudentManagement />}
