@@ -1,8 +1,7 @@
-
 import React, { useState, useEffect, useMemo } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Download, Printer, Settings, FileUp } from 'lucide-react';
+import { Download, Printer, GraduationCap, Settings, FileUp } from 'lucide-react';
 import { getStudents } from '@/utils/studentStorage';
 import type { Student, ReportOptions } from '@/types/student';
 import { generateStudentExcel, generateStudentExcelPaginated } from '@/utils/studentReportExcel';
@@ -115,23 +114,29 @@ const Reports: React.FC = () => {
 
   return (
     <div className="p-3 md:p-6">
-      <Card className="max-w-7xl mx-auto print:border-none print:shadow-none">
+      <Card className="max-w-7xl mx-auto overflow-hidden border-0 shadow-lg print:shadow-none">
+        <div className="h-1.5 bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-500 print:hidden" />
         <CardContent className="p-4 md:p-6 space-y-4 print:p-0">
           <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
-            <h2 className="text-xl font-semibold">รายงานนักเรียน</h2>
+            <div className="flex items-center gap-3">
+              <div className="p-2 rounded-lg bg-gradient-to-br from-blue-500 to-purple-500 text-white">
+                <GraduationCap className="h-5 w-5" />
+              </div>
+              <h2 className="text-xl font-bold text-indigo-900">รายงานนักเรียน</h2>
+            </div>
             <div className="flex gap-2">
-              <Button variant="outline" onClick={handleGenerateExcel}>
+              <Button onClick={handleGenerateExcel} className="bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-600 hover:to-green-700 text-white">
                 <Download className="h-4 w-4 mr-2" />
                 Excel
               </Button>
-              <Button onClick={handlePrint}>
+              <Button onClick={handlePrint} className="bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white">
                 <Printer className="h-4 w-4 mr-2" />
                 พิมพ์
               </Button>
             </div>
           </div>
 
-          <div className="pb-4 border-b print:hidden">
+          <div className="rounded-xl border border-blue-200 bg-gradient-to-br from-blue-50 to-indigo-50 [&_label]:text-indigo-900 p-3 md:p-4 [&_label]:font-semibold [&_button[role=combobox]]:bg-white print:hidden">
             <ReportOptionsForm
               reportOptions={reportOptions}
               academicYears={academicYears}
@@ -169,7 +174,7 @@ const Reports: React.FC = () => {
             </p>
           )}
 
-          <div className="overflow-x-auto [&>div]:mt-0 [&>div]:border-0 [&>div]:p-0 [&_table]:mx-auto">
+          <div className="overflow-x-auto [&>div]:mt-0 [&>div]:border-0 [&>div]:p-0 [&_table]:mx-auto [&_.max-h-96]:max-h-none [&_thead_tr]:bg-blue-100 [&_.gap-x-4]:flex-wrap [&_.gap-x-4>span]:rounded-full [&_.gap-x-4>span]:bg-blue-50 [&_.gap-x-4>span]:px-3 [&_.gap-x-4>span]:py-1">
             {isPaginatedMode ? (
               <PaginatedReportPreview students={filteredStudents} reportOptions={reportOptions} />
             ) : isResizableMode ? (
