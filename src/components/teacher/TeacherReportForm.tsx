@@ -1,5 +1,8 @@
 
 import React from 'react';
+import { Button } from '@/components/ui/button';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Columns3 } from 'lucide-react';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -11,27 +14,22 @@ interface TeacherReportFormProps {
   academicYears: string[];
   onOptionChange: (field: keyof TeacherReportOptions, value: any) => void;
   onAdditionalFieldChange: (field: keyof TeacherReportOptions['additionalFields'], checked: boolean) => void;
+  /** ปุ่มโหมดแสดงผล วางต่อท้ายแถวเครื่องมือ */
+  children?: React.ReactNode;
 }
-
-// Generate academic years from 2568 to 2600
-const generateAcademicYears = (): string[] => {
-  const years: string[] = [];
-  for (let year = 2568; year <= 2600; year++) {
-    years.push(year.toString());
-  }
-  return years;
-};
 
 const TeacherReportForm: React.FC<TeacherReportFormProps> = ({
   reportOptions,
   academicYears,
   onOptionChange,
   onAdditionalFieldChange,
+  children,
 }) => {
-  const availableYears = generateAcademicYears();
+
+  const selected = Object.values(reportOptions.additionalFields).filter(Boolean).length + (reportOptions.customColumns || 0);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
           <Label htmlFor="reportType">ประเภทรายงาน</Label>
@@ -59,7 +57,7 @@ const TeacherReportForm: React.FC<TeacherReportFormProps> = ({
               <SelectValue placeholder="เลือกปีการศึกษา" />
             </SelectTrigger>
             <SelectContent>
-              {availableYears.map(year => (
+              {academicYears.map(year => (
                 <SelectItem key={year} value={year}>{year}</SelectItem>
               ))}
             </SelectContent>
@@ -114,31 +112,16 @@ const TeacherReportForm: React.FC<TeacherReportFormProps> = ({
         </div>
       )}
 
-      <div className="space-y-2">
-        <Label className="text-base font-medium">แนวกระดาษ</Label>
-        <div className="flex items-center space-x-4">
-          <div className="flex items-center space-x-2">
-            <Checkbox
-              id="portrait"
-              checked={reportOptions.pageOrientation === 'portrait'}
-              onCheckedChange={(checked) => checked && onOptionChange('pageOrientation', 'portrait')}
-            />
-            <Label htmlFor="portrait">แนวตั้ง (Portrait)</Label>
-          </div>
-          <div className="flex items-center space-x-2">
-            <Checkbox
-              id="landscape"
-              checked={reportOptions.pageOrientation === 'landscape'}
-              onCheckedChange={(checked) => checked && onOptionChange('pageOrientation', 'landscape')}
-            />
-            <Label htmlFor="landscape">แนวนอน (Landscape)</Label>
-          </div>
-        </div>
-      </div>
-
-      <div className="space-y-2">
-        <Label>คอลัมน์เพิ่มเติม</Label>
-        <div className="flex flex-wrap gap-4">
+      <div className="flex flex-wrap items-center gap-2">
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button variant="outline" size="sm">
+              <Columns3 className="w-4 h-4 mr-2" />
+              คอลัมน์ที่แสดง{selected > 0 ? ` (${selected})` : ''}
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent align="start" className="w-80 max-w-[90vw] max-h-[70vh] overflow-y-auto">
+        <div className="grid grid-cols-2 gap-3">
           <div className="flex items-center space-x-2">
             <Checkbox
               id="position"
@@ -241,7 +224,7 @@ const TeacherReportForm: React.FC<TeacherReportFormProps> = ({
               checked={reportOptions.additionalFields.signature2}
               onCheckedChange={(checked) => onAdditionalFieldChange('signature2', Boolean(checked))}
             />
-            <Label htmlFor="signature2">ลายมือชื่อ</Label>
+            <Label htmlFor="signature2">ลายมือชื่อ (ช่องที่ 2)</Label>
           </div>
           <div className="flex items-center space-x-2">
             <Checkbox
@@ -268,19 +251,30 @@ const TeacherReportForm: React.FC<TeacherReportFormProps> = ({
             <Label htmlFor="note">หมายเหตุ</Label>
           </div>
         </div>
-      </div>
-
-      <div className="flex items-center space-x-2">
-        <Label htmlFor="customColumns">จำนวนคอลัมน์เพิ่มเติม:</Label>
-        <Input
-          type="number"
-          id="customColumns"
-          value={reportOptions.customColumns?.toString() || '0'}
-          onChange={(e) => onOptionChange('customColumns', parseInt(e.target.value) || 0)}
-          className="w-24"
-          min="0"
-          max="10"
-        />
+            <div className="mt-4">
+              <Label htmlFor="customColumns">จำนวนคอลัมน์ว่างเพิ่มเติม</Label>
+              <Input
+                type="number"
+                id="customColumns"
+                value={reportOptions.customColumns?.toString() || '0'}
+                onChange={(e) => onOptionChange('customColumns', parseInt(e.target.value) || 0)}
+                className="mt-1"
+                min="0"
+                max="10"
+              />
+            </div>
+          </PopoverContent>
+        </Popover>
+        <Select value={reportOptions.pageOrientation} onValueChange={(value) => onOptionChange('pageOrientation', value)}>
+          <SelectTrigger className="h-9 w-36" aria-label="แนวกระดาษ">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="portrait">แนวตั้ง</SelectItem>
+            <SelectItem value="landscape">แนวนอน</SelectItem>
+          </SelectContent>
+        </Select>
+        {children}
       </div>
     </div>
   );

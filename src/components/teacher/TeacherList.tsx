@@ -15,12 +15,12 @@ interface TeacherListProps {
 }
 
 const YearColors = [
-  'from-emerald-500 via-teal-500 to-cyan-500',
-  'from-blue-500 via-indigo-500 to-purple-500',
-  'from-orange-500 via-red-500 to-pink-500',
-  'from-violet-500 via-fuchsia-500 to-rose-500',
-  'from-lime-500 via-green-500 to-emerald-500',
-  'from-cyan-500 via-sky-500 to-blue-500',
+  'bg-slate-700 ',
+  'bg-slate-700 ',
+  'bg-slate-700 ',
+  'bg-slate-700 ',
+  'bg-slate-700 ',
+  'bg-slate-700 ',
 ];
 
 const TeacherList: React.FC<TeacherListProps> = ({ teachers, onEdit, onDelete }) => {
@@ -118,8 +118,8 @@ const TeacherList: React.FC<TeacherListProps> = ({ teachers, onEdit, onDelete })
 
   return (
     <div className="space-y-6">
-      <Card className="shadow-2xl border-0 rounded-3xl overflow-hidden">
-        <CardHeader className="bg-gradient-to-r from-emerald-500 via-blue-500 to-purple-500 text-white p-6">
+      <Card className="shadow-sm border-0 rounded-xl overflow-hidden">
+        <CardHeader className=" bg-slate-700 text-white p-6">
           <CardTitle className="flex items-center gap-3 text-2xl">
             <div className="p-2 bg-white/20 rounded-xl">
               <Users className="w-6 h-6" />
@@ -151,9 +151,9 @@ const TeacherList: React.FC<TeacherListProps> = ({ teachers, onEdit, onDelete })
           const isCollapsed = collapsedYears[year];
           const gradient = YearColors[yearIndex % YearColors.length];
           return (
-            <Card key={year} className="shadow-xl border-0 rounded-3xl overflow-hidden">
+            <Card key={year} className="shadow-xl border-0 rounded-xl overflow-hidden">
               <CardHeader
-                className={`bg-gradient-to-r ${gradient} text-white p-5 cursor-pointer select-none`}
+                className={` ${gradient} text-white p-5 cursor-pointer select-none`}
                 onClick={() => toggleYear(year)}
               >
                 <div className="flex items-center justify-between">
