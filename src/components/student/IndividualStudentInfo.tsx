@@ -291,7 +291,7 @@ const IndividualStudentInfo: React.FC = () => {
         </Card>
       ) : (
         <Card className="overflow-hidden shadow-xl">
-          <div className=" bg-slate-700 p-4 flex items-center justify-between text-white">
+          <div className="bg-gradient-to-r from-blue-500 to-purple-600 p-4 flex items-center justify-between text-white">
             <Button
               variant="ghost"
               size="lg"
@@ -319,7 +319,7 @@ const IndividualStudentInfo: React.FC = () => {
           <CardContent className="p-8">
             <div className="grid md:grid-cols-[280px_1fr] gap-8 items-start">
               <div className="flex flex-col items-center gap-3">
-                <div className="w-64 h-64 rounded-2xl border-4 border-blue-200 bg-slate-50 flex items-center justify-center overflow-hidden shadow-lg">
+                <div className="w-64 h-64 rounded-2xl border-4 border-blue-200 bg-gradient-to-br from-blue-50 to-purple-50 flex items-center justify-center overflow-hidden shadow-lg">
                   {extra.photoDataUrl ? (
                     <img src={extra.photoDataUrl} alt="student" className="w-full h-full object-cover" />
                   ) : extra.photoUrl ? (
@@ -385,7 +385,7 @@ const IndividualStudentInfo: React.FC = () => {
                     onClick={handleSubmit}
                     disabled={submitting}
                     size="lg"
-                    className=" bg-slate-700 text-white"
+                    className="bg-gradient-to-r from-blue-500 to-purple-600 text-white"
                   >
                     {submitting ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
                     บันทึก / ส่งข้อมูล
