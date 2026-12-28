@@ -144,7 +144,7 @@ const PP5ManagementInner: React.FC<{ initialSection?: string }> = ({ initialSect
       id: 'score-entry',
       title: 'กรอกคะแนนตามตัวชี้วัด',
       color: 'text-orange-700',
-      bgColor: 'bg-gradient-to-br from-orange-100 to-orange-200',
+      bgColor: ' bg-slate-50 ',
       borderColor: 'border-orange-300',
       items: [
         { id: 'thai', label: 'ภาษาไทย', icon: BookOpen },
@@ -165,7 +165,7 @@ const PP5ManagementInner: React.FC<{ initialSection?: string }> = ({ initialSect
       id: 'learning-reports',
       title: 'รายงานผลการเรียนรู้ตามมาตรฐาน',
       color: 'text-cyan-700',
-      bgColor: 'bg-gradient-to-br from-cyan-100 to-cyan-200',
+      bgColor: ' bg-slate-50 ',
       borderColor: 'border-cyan-300',
       items: [
         { id: 'report-thai', label: 'ภาษาไทย', icon: BookOpen },
@@ -189,7 +189,7 @@ const PP5ManagementInner: React.FC<{ initialSection?: string }> = ({ initialSect
       id: 'curriculum-indicators',
       title: 'ตัวชี้วัดตามหลักสูตร \'60',
       color: 'text-pink-700',
-      bgColor: 'bg-gradient-to-br from-pink-100 to-pink-200',
+      bgColor: ' bg-slate-50 ',
       borderColor: 'border-pink-300',
       items: [
         { id: 'indicator-p1', label: 'ตัวชี้วัดชั้น ป.1', icon: Target },
@@ -204,7 +204,7 @@ const PP5ManagementInner: React.FC<{ initialSection?: string }> = ({ initialSect
       id: 'basic-info',
       title: 'ข้อมูลพื้นฐาน',
       color: 'text-blue-700',
-      bgColor: 'bg-gradient-to-br from-blue-100 to-blue-200',
+      bgColor: ' bg-slate-50 ',
       borderColor: 'border-blue-300',
       items: [
         { id: 'basic-data', label: 'กรอกข้อมูลพื้นฐาน', icon: Edit3 },
@@ -220,7 +220,7 @@ const PP5ManagementInner: React.FC<{ initialSection?: string }> = ({ initialSect
       id: 'assessment',
       title: 'การประเมินคุณลักษณะ',
       color: 'text-purple-700',
-      bgColor: 'bg-gradient-to-br from-purple-100 to-purple-200',
+      bgColor: ' bg-slate-50 ',
       borderColor: 'border-purple-300',
       items: [
         { id: 'desirable-traits', label: 'การประเมินคุณลักษณะอันพึงประสงค์', icon: GraduationCap },
@@ -234,7 +234,7 @@ const PP5ManagementInner: React.FC<{ initialSection?: string }> = ({ initialSect
       id: 'extra-activities',
       title: 'กิจกรรมเสริม',
       color: 'text-teal-700',
-      bgColor: 'bg-gradient-to-br from-teal-100 to-teal-200',
+      bgColor: ' bg-slate-50 ',
       borderColor: 'border-teal-300',
       items: [
         { id: 'guidance', label: 'แนะแนว', icon: Target },
@@ -589,7 +589,7 @@ const PP5ManagementInner: React.FC<{ initialSection?: string }> = ({ initialSect
   return (
     <div className="space-y-6">
       {/* Header */}
-      <Card className="border-0 shadow-lg bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600">
+      <Card className="border-0 shadow-lg bg-slate-700 ">
         <CardHeader className="pb-2">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
             <div>
@@ -660,7 +660,7 @@ const PP5ManagementInner: React.FC<{ initialSection?: string }> = ({ initialSect
                       bg-white/80 hover:bg-white 
                       border-2 ${category.borderColor}
                       ${category.color}
-                      hover:scale-[1.02] transition-all duration-200
+                      transition-all duration-200
                       flex flex-col items-center justify-center gap-1
                       text-xs font-medium
                       shadow-sm hover:shadow-md
@@ -681,7 +681,7 @@ const PP5ManagementInner: React.FC<{ initialSection?: string }> = ({ initialSect
       <PP5Backup />
 
       {/* Footer Info */}
-      <Card className="bg-gradient-to-r from-gray-100 to-gray-50 border-gray-200">
+      <Card className=" bg-slate-50 border-gray-200">
         <CardContent className="py-4">
           <div className="flex flex-wrap justify-between items-center gap-4 text-sm text-gray-600">
             <div className="flex items-center gap-6">

@@ -2,7 +2,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Download, Printer, Users, Settings, FileUp } from 'lucide-react';
+import { Download, Printer, Settings, FileUp } from 'lucide-react';
 import { getStudents } from '@/utils/studentStorage';
 import type { Student, ReportOptions } from '@/types/student';
 import { generateStudentExcel, generateStudentExcelPaginated } from '@/utils/studentReportExcel';
@@ -14,13 +14,13 @@ import ResizableReportPreview from '@/components/student/ResizableReportPreview'
 import PaginatedReportPreview from '@/components/student/PaginatedReportPreview';
 import { sortGrades } from '@/utils/studentReportUtils';
 import { toast } from "@/components/ui/use-toast";
+import { getCurrentTerm, pickTerm } from '@/utils/academicTerm';
 
 const Reports: React.FC = () => {
   const [reportOptions, setReportOptions] = useState<ReportOptions>({
     reportType: '1',
     classLevel: 'all',
-    academicYear: '2568',
-    semester: '1',
+    ...getCurrentTerm(),
     pageOrientation: 'portrait',
     additionalFields: {
       gender: false,
@@ -42,6 +42,7 @@ const Reports: React.FC = () => {
     customColumn2: '',
   });
   const [students, setStudents] = useState<Student[]>([]);
+  const [loaded, setLoaded] = useState(false);
   const [isResizableMode, setIsResizableMode] = useState(false);
   const [isPaginatedMode, setIsPaginatedMode] = useState(false);
 
@@ -49,12 +50,15 @@ const Reports: React.FC = () => {
     const fetchStudents = async () => {
       const storedStudents = await getStudents();
       setStudents(storedStudents);
-      console.log('Loaded students:', storedStudents);
+      setReportOptions(prev => ({ ...prev, ...pickTerm(storedStudents) }));
+      setLoaded(true);
     };
     fetchStudents();
   }, []);
 
-  const academicYears = useMemo(() => [...new Set(students.map(s => s.academicYear).filter(Boolean) as string[])].sort().reverse(), [students]);
+  const current = getCurrentTerm();
+  const academicYears = useMemo(() => [...new Set([reportOptions.academicYear, ...students.map(s => s.academicYear).filter(Boolean) as string[]])].sort().reverse(), [students, reportOptions.academicYear]);
+  const noCurrentData = loaded && !students.some(s => s.academicYear === current.academicYear && s.semester === current.semester);
   const grades = useMemo(() => sortGrades([...new Set(students.map(s => s.grade).filter(Boolean) as string[])]), [students]);
 
   const handleOptionChange = (field: keyof ReportOptions, value: any) => {
@@ -77,7 +81,7 @@ const Reports: React.FC = () => {
     return students.filter((student) => {
       const matchesClass = reportOptions.classLevel === 'all' || student.grade === reportOptions.classLevel;
       const matchesYear = student.academicYear === reportOptions.academicYear;
-      const matchesSemester = student.semester === reportOptions.semester;
+      const matchesSemester = reportOptions.semester === 'all' || student.semester === reportOptions.semester;
 
       if (!matchesClass || !matchesYear || !matchesSemester) {
         return false;
@@ -110,115 +114,72 @@ const Reports: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 p-6">
-      <div className="max-w-7xl mx-auto space-y-8">
-
-        {/* Enhanced Main Card */}
-        <Card className="bg-white/90 backdrop-blur-sm shadow-2xl border-0 rounded-3xl overflow-hidden print:border-none print:shadow-none">
-          
-          <CardContent className="p-8 space-y-8 print:p-0 print:space-y-0">
-            {/* Enhanced Form Section */}
-            <div className="bg-gradient-to-br from-blue-50/50 to-indigo-50/50 rounded-2xl p-6 border border-blue-100 print:hidden">
-              <ReportOptionsForm
-                reportOptions={reportOptions}
-                academicYears={academicYears}
-                classLevels={grades}
-                onOptionChange={handleOptionChange}
-                onAdditionalFieldChange={handleAdditionalFieldChange}
-              />
-            </div>
-
-            {/* Enhanced Preview Section */}
-            <div className="bg-gradient-to-br from-slate-50/50 to-gray-50/50 rounded-2xl p-6 border border-slate-200">
-              <div className="flex items-center justify-between gap-3 mb-6 print:hidden">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 bg-slate-500 rounded-lg">
-                    <Users className="w-5 h-5 text-white" />
-                  </div>
-                  <h3 className="text-xl font-semibold text-slate-700">ตัวอย่างรายงาน</h3>
-                </div>
-                <div className="flex gap-2">
-                  <Button
-                    onClick={() => {
-                      setIsPaginatedMode(!isPaginatedMode);
-                      if (isPaginatedMode) {
-                        setIsResizableMode(false);
-                      }
-                    }}
-                    variant={isPaginatedMode ? "default" : "outline"}
-                    size="sm"
-                    className="flex items-center gap-2"
-                  >
-                    <FileUp className="w-4 h-4" />
-                    {isPaginatedMode ? 'ปิดโหมดแยกหน้า' : 'โหมดแยกหน้า'}
-                  </Button>
-                  <Button
-                    onClick={() => {
-                      setIsResizableMode(!isResizableMode);
-                      if (isResizableMode) {
-                        setIsPaginatedMode(false);
-                      }
-                    }}
-                    variant={isResizableMode ? "default" : "outline"}
-                    size="sm"
-                    className="flex items-center gap-2"
-                    disabled={isPaginatedMode}
-                  >
-                    <Settings className="w-4 h-4" />
-                    {isResizableMode ? 'โหมดปกติ' : 'ปรับขนาดคอลัมน์'}
-                  </Button>
-                </div>
-              </div>
-              
-              {isPaginatedMode ? (
-                <PaginatedReportPreview
-                  students={filteredStudents}
-                  reportOptions={reportOptions}
-                />
-              ) : isResizableMode ? (
-                <ResizableReportPreview
-                  students={filteredStudents}
-                  reportOptions={reportOptions}
-                />
-              ) : (
-                <ReportPreview
-                  students={filteredStudents}
-                  reportOptions={reportOptions}
-                />
-              )}
-            </div>
-
-            {/* Enhanced Action Buttons */}
-            <div className="flex flex-wrap gap-4 print:hidden">
-              <Button 
-                onClick={handleGenerateExcel} 
-                className="bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-600 hover:to-green-700 text-white font-sarabun px-8 py-3 rounded-2xl shadow-lg transform hover:scale-105 transition-all duration-300"
-              >
-                <Download className="h-5 w-5 mr-3" />
-                ส่งออก Excel
+    <div className="p-3 md:p-6">
+      <Card className="max-w-7xl mx-auto print:border-none print:shadow-none">
+        <CardContent className="p-4 md:p-6 space-y-4 print:p-0">
+          <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
+            <h2 className="text-xl font-semibold">รายงานนักเรียน</h2>
+            <div className="flex gap-2">
+              <Button variant="outline" onClick={handleGenerateExcel}>
+                <Download className="h-4 w-4 mr-2" />
+                Excel
               </Button>
-              <Button 
-                onClick={handlePrint} 
-                className="bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white font-sarabun px-8 py-3 rounded-2xl shadow-lg transform hover:scale-105 transition-all duration-300"
-              >
-                <Printer className="h-5 w-5 mr-3" />
-                พิมพ์รายงาน
+              <Button onClick={handlePrint}>
+                <Printer className="h-4 w-4 mr-2" />
+                พิมพ์
               </Button>
             </div>
-          </CardContent>
-        </Card>
-
-        {/* Decorative Elements */}
-        <div className="flex justify-center">
-          <div className="flex items-center gap-6 text-5xl opacity-20">
-            <span className="animate-bounce" style={{ animationDelay: '0s' }}>👨‍🎓</span>
-            <span className="animate-bounce" style={{ animationDelay: '0.1s' }}>📚</span>
-            <span className="animate-bounce" style={{ animationDelay: '0.2s' }}>🏆</span>
-            <span className="animate-bounce" style={{ animationDelay: '0.3s' }}>📊</span>
-            <span className="animate-bounce" style={{ animationDelay: '0.4s' }}>📋</span>
           </div>
-        </div>
-      </div>
+
+          <div className="pb-4 border-b print:hidden">
+            <ReportOptionsForm
+              reportOptions={reportOptions}
+              academicYears={academicYears}
+              classLevels={grades}
+              onOptionChange={handleOptionChange}
+              onAdditionalFieldChange={handleAdditionalFieldChange}
+            >
+              <Button
+                onClick={() => {
+                  setIsPaginatedMode(!isPaginatedMode);
+                  setIsResizableMode(false);
+                }}
+                variant={isPaginatedMode ? "default" : "outline"}
+                size="sm"
+              >
+                <FileUp className="w-4 h-4 mr-2" />
+                {isPaginatedMode ? 'ปิดโหมดแยกหน้า' : 'โหมดแยกหน้า'}
+              </Button>
+              <Button
+                onClick={() => setIsResizableMode(!isResizableMode)}
+                variant={isResizableMode ? "default" : "outline"}
+                size="sm"
+                disabled={isPaginatedMode}
+              >
+                <Settings className="w-4 h-4 mr-2" />
+                {isResizableMode ? 'โหมดปกติ' : 'ปรับความกว้าง'}
+              </Button>
+            </ReportOptionsForm>
+          </div>
+
+          {noCurrentData && (
+            <p role="status" className="text-sm rounded-md border border-amber-300 bg-amber-50 text-amber-900 p-3 print:hidden">
+              ยังไม่มีข้อมูลนักเรียนของภาคเรียนปัจจุบัน ({current.semester}/{current.academicYear})
+              {students.length > 0 && ' จึงเปิดภาคเรียนล่าสุดที่มีข้อมูลให้แทน'}
+            </p>
+          )}
+
+          <div className="overflow-x-auto [&>div]:mt-0 [&>div]:border-0 [&>div]:p-0 [&_table]:mx-auto">
+            {isPaginatedMode ? (
+              <PaginatedReportPreview students={filteredStudents} reportOptions={reportOptions} />
+            ) : isResizableMode ? (
+              <ResizableReportPreview students={filteredStudents} reportOptions={reportOptions} />
+            ) : (
+              <ReportPreview students={filteredStudents} reportOptions={reportOptions} />
+            )}
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 };

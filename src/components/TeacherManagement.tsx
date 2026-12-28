@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { getCurrentTerm } from '@/utils/academicTerm';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { format, isValid } from 'date-fns';
@@ -292,12 +293,12 @@ const TeacherManagement: React.FC = () => {
   }, {} as Record<string, number>);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 via-blue-50 to-purple-50 p-6">
+    <div className="min-h-screen bg-slate-50 p-0 md:p-4">
       <div className="max-w-7xl mx-auto space-y-8">
 
         {/* Statistics Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-          <Card className="bg-gradient-to-r from-emerald-500 to-teal-600 text-white shadow-lg hover:shadow-xl transition-all duration-300 border-0 transform hover:scale-105">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <Card className=" bg-slate-700 text-white shadow-lg hover:shadow-xl transition-all duration-300 border-0">
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
@@ -310,7 +311,7 @@ const TeacherManagement: React.FC = () => {
             </CardContent>
           </Card>
 
-          <Card className="bg-gradient-to-r from-blue-500 to-cyan-600 text-white shadow-lg hover:shadow-xl transition-all duration-300 border-0 transform hover:scale-105">
+          <Card className=" bg-slate-700 text-white shadow-lg hover:shadow-xl transition-all duration-300 border-0">
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
@@ -323,12 +324,12 @@ const TeacherManagement: React.FC = () => {
             </CardContent>
           </Card>
 
-          <Card className="bg-gradient-to-r from-purple-500 to-violet-600 text-white shadow-lg hover:shadow-xl transition-all duration-300 border-0 transform hover:scale-105">
+          <Card className=" bg-slate-700 text-white shadow-lg hover:shadow-xl transition-all duration-300 border-0">
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-purple-100 text-sm font-medium">ปีการศึกษา</p>
-                  <p className="text-3xl font-bold">2568</p>
+                  <p className="text-3xl font-bold">{getCurrentTerm().academicYear}</p>
                   <p className="text-purple-100 text-xs">ปีปัจจุบัน</p>
                 </div>
                 <GraduationCap className="w-12 h-12 text-purple-200" />
@@ -336,23 +337,11 @@ const TeacherManagement: React.FC = () => {
             </CardContent>
           </Card>
 
-          <Card className="bg-gradient-to-r from-orange-500 to-red-600 text-white shadow-lg hover:shadow-xl transition-all duration-300 border-0 transform hover:scale-105">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-orange-100 text-sm font-medium">อัตราการเติบโต</p>
-                  <p className="text-3xl font-bold">+8%</p>
-                  <p className="text-orange-100 text-xs">เทียบปีที่แล้ว</p>
-                </div>
-                <TrendingUp className="w-12 h-12 text-orange-200" />
-              </div>
-            </CardContent>
-          </Card>
         </div>
 
         {/* Import Card */}
-        <Card className="shadow-2xl border-0 rounded-3xl overflow-hidden">
-          <CardHeader className="bg-gradient-to-r from-green-500 via-blue-500 to-purple-500 text-white p-6">
+        <Card className="shadow-sm border-0 rounded-xl overflow-hidden">
+          <CardHeader className=" bg-slate-700 text-white p-6">
             <CardTitle className="flex items-center gap-3 text-2xl">
               <div className="p-2 bg-white/20 rounded-xl">
                 <Upload className="w-6 h-6" />
@@ -368,21 +357,21 @@ const TeacherManagement: React.FC = () => {
               <Button 
                 onClick={downloadTeacherTemplate} 
                 variant="outline" 
-                className="bg-gradient-to-r from-green-500 to-blue-500 text-white border-0 hover:from-green-600 hover:to-blue-600 shadow-lg transition-all duration-300 transform hover:scale-105"
+                className=" bg-slate-700 text-white border-0 hover:bg-slate-800 shadow-lg transition-all duration-300"
               >
                 <Download className="mr-2 h-4 w-4" />
                 ดาวน์โหลดไฟล์ตัวอย่าง
               </Button>
               <Button 
                 onClick={() => fileInputRef.current?.click()} 
-                className="bg-gradient-to-r from-blue-500 to-purple-500 text-white hover:from-blue-600 hover:to-purple-600 shadow-lg transition-all duration-300 transform hover:scale-105"
+                className=" bg-slate-700 text-white hover:bg-slate-800 shadow-lg transition-all duration-300"
               >
                 <Upload className="mr-2 h-4 w-4" />
                 นำเข้าจาก Excel
               </Button>
               <Button
                 onClick={handleCopyYear}
-                className="bg-gradient-to-r from-amber-500 to-orange-500 text-white hover:from-amber-600 hover:to-orange-600 shadow-lg transition-all duration-300 transform hover:scale-105"
+                className=" bg-slate-700 text-white hover:bg-slate-800 shadow-lg transition-all duration-300"
               >
                 <Copy className="mr-2 h-4 w-4" />
                 คัดลอกข้อมูลไปปีการศึกษาใหม่
@@ -399,25 +388,25 @@ const TeacherManagement: React.FC = () => {
         </Card>
 
         {/* Enhanced Tabs */}
-        <div className="bg-white/90 backdrop-blur-sm shadow-2xl border-0 rounded-3xl overflow-hidden">
-          <div className="bg-gradient-to-r from-green-500 via-blue-500 to-purple-500 p-6">
+        <div className="bg-white/90 backdrop-blur-sm shadow-sm border-0 rounded-xl overflow-hidden">
+          <div className=" bg-slate-700 p-6">
             <h2 className="text-2xl font-bold text-white mb-2">เครื่องมือจัดการ</h2>
             <p className="text-green-100">เลือกเมนูที่ต้องการใช้งาน</p>
           </div>
 
           <div className="p-6">
             <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-              <TabsList className="grid w-full grid-cols-2 bg-gradient-to-r from-green-50 to-blue-50 rounded-2xl p-2 border border-green-100">
+              <TabsList className="grid w-full grid-cols-2 bg-slate-50 rounded-2xl p-2 border border-green-100">
                 <TabsTrigger 
                   value="form" 
-                  className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-green-500 data-[state=active]:to-blue-500 data-[state=active]:text-white rounded-xl transition-all duration-300 flex items-center gap-2"
+                  className=" data-[state=active]:bg-slate-700 data-[state=active]:text-white rounded-xl transition-all duration-300 flex items-center gap-2"
                 >
                   <UserPlus className="w-4 h-4" />
                   เพิ่ม/แก้ไขข้อมูล
                 </TabsTrigger>
                 <TabsTrigger 
                   value="list" 
-                  className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-green-500 data-[state=active]:to-blue-500 data-[state=active]:text-white rounded-xl transition-all duration-300 flex items-center gap-2"
+                  className=" data-[state=active]:bg-slate-700 data-[state=active]:text-white rounded-xl transition-all duration-300 flex items-center gap-2"
                 >
                   <Users className="w-4 h-4" />
                   รายชื่อครู
@@ -425,7 +414,7 @@ const TeacherManagement: React.FC = () => {
               </TabsList>
 
               <TabsContent value="form" className="mt-6">
-                <div className="bg-gradient-to-br from-green-50 to-blue-50 rounded-2xl p-6 border border-green-100">
+                <div className=" bg-slate-50 rounded-2xl p-6 border border-green-100">
                   <TeacherForm
                     form={form}
                     isEditing={isEditing}

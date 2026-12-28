@@ -347,16 +347,16 @@ const DentalMilkTracking = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-bold text-school-primary">
+          <h1 className="text-xl md:text-3xl font-bold text-school-primary">
             บันทึกแปรงฟันดื่มนม
           </h1>
           <p className="text-muted-foreground mt-2">
             ระบบติดตามการแปรงฟันและดื่มนมของนักเรียนแบบรายวันและรายเดือน
           </p>
         </div>
-        <div className="flex space-x-2">
+        <div className="flex flex-wrap gap-2">
           <Button onClick={handleExportExcel} variant="outline" className="bg-green-50 border-green-200 text-green-700 hover:bg-green-100">
             <Download className="w-4 h-4 mr-2" />
             ส่งออก Excel
@@ -441,8 +441,8 @@ const DentalMilkTracking = () => {
       </div>
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-        <Card className="bg-gradient-to-r from-blue-50 to-blue-100 border-blue-200">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-6">
+        <Card className=" bg-slate-50 border-blue-200">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium text-blue-700">นักเรียนทั้งหมด</CardTitle>
             <Users className="h-4 w-4 text-blue-600" />
@@ -453,7 +453,7 @@ const DentalMilkTracking = () => {
           </CardContent>
         </Card>
 
-        <Card className="bg-gradient-to-r from-green-50 to-green-100 border-green-200">
+        <Card className=" bg-slate-50 border-green-200">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium text-green-700">แปรงฟันวันนี้</CardTitle>
             <CheckCircle2 className="h-4 w-4 text-green-600" />
@@ -464,7 +464,7 @@ const DentalMilkTracking = () => {
           </CardContent>
         </Card>
 
-        <Card className="bg-gradient-to-r from-purple-50 to-purple-100 border-purple-200">
+        <Card className=" bg-slate-50 border-purple-200">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium text-purple-700">ดื่มนมวันนี้</CardTitle>
             <Activity className="h-4 w-4 text-purple-600" />
@@ -475,7 +475,7 @@ const DentalMilkTracking = () => {
           </CardContent>
         </Card>
 
-        <Card className="bg-gradient-to-r from-orange-50 to-orange-100 border-orange-200">
+        <Card className=" bg-slate-50 border-orange-200">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium text-orange-700">อัตราการปฏิบัติ</CardTitle>
             <TrendingUp className="h-4 w-4 text-orange-600" />

@@ -2,7 +2,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Download, Printer, Users, Settings } from 'lucide-react';
+import { Download, Printer, Settings } from 'lucide-react';
 import { getTeachers } from '@/utils/teacherStorage';
 import type { Teacher } from '@/types/teacher';
 import type { TeacherReportOptions } from '@/types/teacherReport';
@@ -12,11 +12,12 @@ import TeacherReportPreview from '@/components/teacher/TeacherReportPreview';
 import ResizableTeacherReportPreview from '@/components/teacher/ResizableTeacherReportPreview';
 import { toast } from "@/components/ui/use-toast";
 import { printTeacherReport } from '@/utils/teacherReportPrint';
+import { getCurrentTerm, pickYear } from '@/utils/academicTerm';
 
 const TeacherReports: React.FC = () => {
   const [reportOptions, setReportOptions] = useState<TeacherReportOptions>({
     reportType: '1',
-    academicYear: '2568',
+    academicYear: getCurrentTerm().academicYear,
     pageOrientation: 'landscape',
     additionalFields: {
       email: false,
@@ -44,18 +45,22 @@ const TeacherReports: React.FC = () => {
     customTitle2: '',
   });
   const [teachers, setTeachers] = useState<Teacher[]>([]);
+  const [loaded, setLoaded] = useState(false);
   const [isResizableMode, setIsResizableMode] = useState(false);
 
   useEffect(() => {
     const fetchTeachers = async () => {
         const storedTeachers = await getTeachers();
         setTeachers(storedTeachers);
-        console.log('Loaded teachers:', storedTeachers);
+        setReportOptions(prev => ({ ...prev, academicYear: pickYear(storedTeachers) }));
+        setLoaded(true);
     };
     fetchTeachers();
   }, []);
 
-  const academicYears = useMemo(() => [...new Set(teachers.map(t => t.academicYear).filter(Boolean) as string[])].sort().reverse(), [teachers]);
+  const currentYear = getCurrentTerm().academicYear;
+  const academicYears = useMemo(() => [...new Set([reportOptions.academicYear, ...teachers.map(t => t.academicYear).filter(Boolean) as string[]])].sort().reverse(), [teachers, reportOptions.academicYear]);
+  const noCurrentData = loaded && !teachers.some(t => t.academicYear === currentYear);
 
   const handleOptionChange = (field: keyof TeacherReportOptions, value: any) => {
     setReportOptions(prev => {
@@ -117,88 +122,57 @@ const TeacherReports: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-amber-50 via-orange-50 to-red-50 p-6">
-      <div className="max-w-7xl mx-auto space-y-8">
-
-        {/* Enhanced Main Card */}
-        <Card className="bg-white/90 backdrop-blur-sm shadow-2xl border-0 rounded-3xl overflow-hidden print:border-none print:shadow-none">
-          <CardContent className="p-8 space-y-8 print:p-0 print:space-y-0">
-            {/* Enhanced Form Section */}
-            <div className="bg-gradient-to-br from-amber-50/50 to-orange-50/50 rounded-2xl p-6 border border-amber-100 print:hidden">
-              <TeacherReportForm
-                reportOptions={reportOptions}
-                academicYears={academicYears}
-                onOptionChange={handleOptionChange}
-                onAdditionalFieldChange={handleAdditionalFieldChange}
-              />
-            </div>
-
-            {/* Enhanced Preview Section */}
-            <div className="bg-gradient-to-br from-slate-50/50 to-gray-50/50 rounded-2xl p-6 border border-slate-200">
-              <div className="flex items-center justify-between gap-3 mb-6 print:hidden">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 bg-slate-500 rounded-lg">
-                    <Users className="w-5 h-5 text-white" />
-                  </div>
-                  <h3 className="text-xl font-semibold text-slate-700">ตัวอย่างรายงาน</h3>
-                </div>
-                <Button
-                  onClick={() => setIsResizableMode(!isResizableMode)}
-                  variant="outline"
-                  size="sm"
-                  className="flex items-center gap-2"
-                >
-                  <Settings className="w-4 h-4" />
-                  {isResizableMode ? 'โหมดปกติ' : 'ปรับขนาดคอลัมน์'}
-                </Button>
-              </div>
-              
-              {isResizableMode ? (
-                <ResizableTeacherReportPreview
-                  reportOptions={reportOptions}
-                  teachers={teachers}
-                  formatThaiDate={formatThaiDate}
-                />
-              ) : (
-                <TeacherReportPreview
-                  reportOptions={reportOptions}
-                  teachers={teachers}
-                  formatThaiDate={formatThaiDate}
-                />
-              )}
-            </div>
-
-            {/* Enhanced Action Buttons */}
-            <div className="flex flex-wrap gap-4 print:hidden">
-              <Button 
-                onClick={handleGenerateExcel} 
-                className="bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-600 hover:to-green-700 text-white font-sarabun px-8 py-3 rounded-2xl shadow-lg transform hover:scale-105 transition-all duration-300"
-              >
-                <Download className="h-5 w-5 mr-3" />
-                ส่งออก Excel
+    <div className="p-3 md:p-6">
+      <Card className="max-w-7xl mx-auto print:border-none print:shadow-none">
+        <CardContent className="p-4 md:p-6 space-y-4 print:p-0">
+          <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
+            <h2 className="text-xl font-semibold">รายงานครูและบุคลากร</h2>
+            <div className="flex gap-2">
+              <Button variant="outline" onClick={handleGenerateExcel}>
+                <Download className="h-4 w-4 mr-2" />
+                Excel
               </Button>
-              <Button 
-                onClick={handlePrint} 
-                className="bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white font-sarabun px-8 py-3 rounded-2xl shadow-lg transform hover:scale-105 transition-all duration-300"
-              >
-                <Printer className="h-5 w-5 mr-3" />
-                พิมพ์รายงาน
+              <Button onClick={handlePrint}>
+                <Printer className="h-4 w-4 mr-2" />
+                พิมพ์
               </Button>
             </div>
-          </CardContent>
-        </Card>
-
-        {/* Decorative Elements */}
-        <div className="flex justify-center">
-          <div className="flex items-center gap-6 text-5xl opacity-20">
-            <span className="animate-bounce" style={{ animationDelay: '0s' }}>👨‍🏫</span>
-            <span className="animate-bounce" style={{ animationDelay: '0.1s' }}>📚</span>
-            <span className="animate-bounce" style={{ animationDelay: '0.2s' }}>🏆</span>
-            <span className="animate-bounce" style={{ animationDelay: '0.3s' }}>📊</span>
-            <span className="animate-bounce" style={{ animationDelay: '0.4s' }}>📋</span>
           </div>
-        </div>
-      </div>
+
+          <div className="pb-4 border-b print:hidden">
+            <TeacherReportForm
+              reportOptions={reportOptions}
+              academicYears={academicYears}
+              onOptionChange={handleOptionChange}
+              onAdditionalFieldChange={handleAdditionalFieldChange}
+            >
+              <Button
+                onClick={() => setIsResizableMode(!isResizableMode)}
+                variant={isResizableMode ? "default" : "outline"}
+                size="sm"
+              >
+                <Settings className="w-4 h-4 mr-2" />
+                {isResizableMode ? 'โหมดปกติ' : 'ปรับความกว้าง'}
+              </Button>
+            </TeacherReportForm>
+          </div>
+
+          {noCurrentData && (
+            <p role="status" className="text-sm rounded-md border border-amber-300 bg-amber-50 text-amber-900 p-3 print:hidden">
+              ยังไม่มีข้อมูลครูของปีการศึกษาปัจจุบัน ({currentYear})
+              {teachers.length > 0 && ' จึงเปิดปีล่าสุดที่มีข้อมูลให้แทน'}
+            </p>
+          )}
+
+          <div className="overflow-x-auto [&>div]:mt-0 [&>div]:border-0 [&>div]:p-0 [&_table]:mx-auto">
+            {isResizableMode ? (
+              <ResizableTeacherReportPreview reportOptions={reportOptions} teachers={teachers} formatThaiDate={formatThaiDate} />
+            ) : (
+              <TeacherReportPreview reportOptions={reportOptions} teachers={teachers} formatThaiDate={formatThaiDate} />
+            )}
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 };

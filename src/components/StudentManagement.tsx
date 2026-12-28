@@ -1,5 +1,6 @@
 
 import React, { useState, useEffect } from 'react';
+import { getCurrentTerm } from '@/utils/academicTerm';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
@@ -176,11 +177,11 @@ const StudentManagement: React.FC = () => {
   }, {} as Record<string, number>);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 p-6">
+    <div className="min-h-screen bg-slate-50 p-0 md:p-4">
       <div className="max-w-7xl mx-auto space-y-8">
 
         {/* Semester Selection */}
-        <Card className="shadow-lg border-0 bg-gradient-to-br from-white to-gray-50">
+        <Card className="shadow-lg border-0 bg-slate-50 ">
           <CardContent className="pt-6">
             <div className="flex items-center gap-4">
               <Label htmlFor="semester" className="text-lg font-semibold whitespace-nowrap">
@@ -203,8 +204,8 @@ const StudentManagement: React.FC = () => {
         </Card>
 
         {/* Statistics Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-          <Card className="bg-gradient-to-r from-emerald-500 to-teal-600 text-white shadow-lg hover:shadow-xl transition-all duration-300 border-0 transform hover:scale-105">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <Card className=" bg-slate-700 text-white shadow-lg hover:shadow-xl transition-all duration-300 border-0">
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
@@ -217,7 +218,7 @@ const StudentManagement: React.FC = () => {
             </CardContent>
           </Card>
 
-          <Card className="bg-gradient-to-r from-blue-500 to-cyan-600 text-white shadow-lg hover:shadow-xl transition-all duration-300 border-0 transform hover:scale-105">
+          <Card className=" bg-slate-700 text-white shadow-lg hover:shadow-xl transition-all duration-300 border-0">
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
@@ -230,12 +231,12 @@ const StudentManagement: React.FC = () => {
             </CardContent>
           </Card>
 
-          <Card className="bg-gradient-to-r from-purple-500 to-violet-600 text-white shadow-lg hover:shadow-xl transition-all duration-300 border-0 transform hover:scale-105">
+          <Card className=" bg-slate-700 text-white shadow-lg hover:shadow-xl transition-all duration-300 border-0">
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-purple-100 text-sm font-medium">ปีการศึกษา</p>
-                  <p className="text-3xl font-bold">2568</p>
+                  <p className="text-3xl font-bold">{getCurrentTerm().academicYear}</p>
                   <p className="text-purple-100 text-xs">ปีปัจจุบัน</p>
                 </div>
                 <GraduationCap className="w-12 h-12 text-purple-200" />
@@ -243,54 +244,42 @@ const StudentManagement: React.FC = () => {
             </CardContent>
           </Card>
 
-          <Card className="bg-gradient-to-r from-orange-500 to-red-600 text-white shadow-lg hover:shadow-xl transition-all duration-300 border-0 transform hover:scale-105">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-orange-100 text-sm font-medium">อัตราการเติบโต</p>
-                  <p className="text-3xl font-bold">+12%</p>
-                  <p className="text-orange-100 text-xs">เทียบปีที่แล้ว</p>
-                </div>
-                <TrendingUp className="w-12 h-12 text-orange-200" />
-              </div>
-            </CardContent>
-          </Card>
         </div>
 
         {/* Enhanced Tabs */}
-        <div className="bg-white/90 backdrop-blur-sm shadow-2xl border-0 rounded-3xl overflow-hidden">
-          <div className="bg-gradient-to-r from-blue-500 via-purple-500 to-indigo-500 p-6">
+        <div className="bg-white/90 backdrop-blur-sm shadow-sm border-0 rounded-xl overflow-hidden">
+          <div className=" bg-slate-700 p-6">
             <h2 className="text-2xl font-bold text-white mb-2">เครื่องมือจัดการ</h2>
             <p className="text-blue-100">เลือกเมนูที่ต้องการใช้งาน</p>
           </div>
 
           <div className="p-6">
             <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-              <TabsList className="grid w-full grid-cols-4 bg-gradient-to-r from-blue-50 to-purple-50 rounded-2xl p-2 border border-blue-100">
+              <TabsList className="grid w-full h-auto grid-cols-2 md:grid-cols-4 bg-slate-50 rounded-2xl p-2 border border-blue-100">
                 <TabsTrigger 
                   value="form" 
-                  className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-500 data-[state=active]:to-purple-500 data-[state=active]:text-white rounded-xl transition-all duration-300 flex items-center gap-2"
+                  className=" data-[state=active]:bg-slate-700 data-[state=active]:text-white rounded-xl transition-all duration-300 flex items-center gap-2"
                 >
                   <UserPlus className="w-4 h-4" />
                   เพิ่ม/แก้ไขข้อมูล
                 </TabsTrigger>
                 <TabsTrigger 
                   value="list" 
-                  className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-500 data-[state=active]:to-purple-500 data-[state=active]:text-white rounded-xl transition-all duration-300 flex items-center gap-2"
+                  className=" data-[state=active]:bg-slate-700 data-[state=active]:text-white rounded-xl transition-all duration-300 flex items-center gap-2"
                 >
                   <Users className="w-4 h-4" />
                   รายชื่อนักเรียน
                 </TabsTrigger>
                 <TabsTrigger 
                   value="import" 
-                  className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-500 data-[state=active]:to-purple-500 data-[state=active]:text-white rounded-xl transition-all duration-300 flex items-center gap-2"
+                  className=" data-[state=active]:bg-slate-700 data-[state=active]:text-white rounded-xl transition-all duration-300 flex items-center gap-2"
                 >
                   <Upload className="w-4 h-4" />
                   นำเข้าข้อมูล
                 </TabsTrigger>
                 <TabsTrigger 
                   value="individual" 
-                  className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-500 data-[state=active]:to-purple-500 data-[state=active]:text-white rounded-xl transition-all duration-300 flex items-center gap-2"
+                  className=" data-[state=active]:bg-slate-700 data-[state=active]:text-white rounded-xl transition-all duration-300 flex items-center gap-2"
                 >
                   <IdCard className="w-4 h-4" />
                   ข้อมูลนักเรียนรายบุคคล
@@ -298,7 +287,7 @@ const StudentManagement: React.FC = () => {
               </TabsList>
 
               <TabsContent value="form" className="mt-6">
-                <div className="bg-gradient-to-br from-blue-50 to-purple-50 rounded-2xl p-6 border border-blue-100">
+                <div className=" bg-slate-50 rounded-2xl p-6 border border-blue-100">
                   <StudentForm
                     formData={formData}
                     isEditing={isEditing}
@@ -318,7 +307,7 @@ const StudentManagement: React.FC = () => {
               </TabsContent>
 
               <TabsContent value="import" className="mt-6">
-                <div className="bg-gradient-to-br from-green-50 to-blue-50 rounded-2xl p-6 border border-green-100">
+                <div className=" bg-slate-50 rounded-2xl p-6 border border-green-100">
                   <StudentImport />
                 </div>
               </TabsContent>

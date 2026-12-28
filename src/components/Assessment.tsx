@@ -1,7 +1,6 @@
 
 import React, { useState } from 'react';
 import { AssessmentSidebar } from './assessment/AssessmentSidebar';
-import { SidebarProvider } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
 import { Menu, ClipboardList } from 'lucide-react';
 
@@ -48,24 +47,23 @@ const Assessment = () => {
   };
 
   return (
-    <SidebarProvider>
-      <div className="min-h-screen flex w-full bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50">
+      <div className="min-h-screen flex flex-col md:flex-row w-full bg-slate-50 ">
         <AssessmentSidebar 
           activeSection={activeSection} 
           onSectionChange={setActiveSection} 
         />
         
-        <main className="flex-1 flex flex-col">
+        <main className="flex-1 min-w-0 flex flex-col">
           {/* Header */}
           <header className="bg-white/80 backdrop-blur-sm border-b border-gray-200 shadow-sm">
-            <div className="flex items-center justify-between px-6 py-4">
+            <div className="flex items-center justify-between px-3 md:px-6 py-3 md:py-4">
               <div className="flex items-center gap-4">
                 <div className="flex items-center gap-3">
-                  <div className="p-2 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-lg">
+                  <div className="p-2 bg-slate-700 rounded-lg">
                     <ClipboardList className="h-6 w-6 text-white" />
                   </div>
                   <div>
-                    <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+                    <h1 className="text-lg md:text-2xl font-bold text-slate-800">
                       แบบประเมินสมรรถนะนักเรียน
                     </h1>
                     <p className="text-sm text-gray-600">ระบบประเมินและติดตามพัฒนาการนักเรียน</p>
@@ -77,10 +75,10 @@ const Assessment = () => {
           </header>
 
           {/* Main Content */}
-          <div className="flex-1 p-6">
+          <div className="flex-1 p-2 md:p-4">
             <div className="max-w-6xl mx-auto">
               <div className="bg-white/70 backdrop-blur-sm rounded-xl shadow-lg border border-gray-200 overflow-hidden">
-                <div className="p-8">
+                <div className="p-3 md:p-6 overflow-x-auto">
                   {renderContent()}
                 </div>
               </div>
@@ -88,7 +86,6 @@ const Assessment = () => {
           </div>
         </main>
       </div>
-    </SidebarProvider>
   );
 };
 

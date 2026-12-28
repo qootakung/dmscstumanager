@@ -58,8 +58,8 @@ const Auth: React.FC<AuthProps> = ({ onLogin }) => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center school-gradient">
-      <Card className="w-full max-w-md mx-4 shadow-2xl">
+    <div className="min-h-screen flex items-center justify-center p-4 bg-slate-100">
+      <Card className="w-full max-w-md mx-4 shadow-sm">
         <CardHeader className="text-center">
           <CardTitle className="text-2xl font-bold text-school-primary">
             ระบบจัดการข้อมูลสารสนเทศ
