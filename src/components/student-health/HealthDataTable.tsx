@@ -147,7 +147,7 @@ const HealthDataTable: React.FC = () => {
   return (
     <Card>
       <CardHeader>
-        <div className="flex flex-row items-center justify-between">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <CardTitle>ตารางข้อมูลสุขภาพนักเรียน</CardTitle>
           <HealthDataActions
             data={healthData || []}

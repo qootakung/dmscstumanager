@@ -316,7 +316,7 @@ const HealthComparison: React.FC = () => {
 
       {/* Summary Statistics */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <Card className="bg-gradient-to-br from-blue-50 to-blue-100 border-blue-200">
+        <Card className=" bg-slate-50 border-blue-200">
           <CardContent className="pt-6">
             <div className="text-center">
               <p className="text-sm text-blue-600 font-medium">จำนวนนักเรียนทั้งหมด</p>
@@ -325,7 +325,7 @@ const HealthComparison: React.FC = () => {
             </div>
           </CardContent>
         </Card>
-        <Card className="bg-gradient-to-br from-green-50 to-green-100 border-green-200">
+        <Card className=" bg-slate-50 border-green-200">
           <CardContent className="pt-6">
             <div className="text-center">
               <p className="text-sm text-green-600 font-medium">มีข้อมูลครบทั้ง 2 เทอม</p>
@@ -334,7 +334,7 @@ const HealthComparison: React.FC = () => {
             </div>
           </CardContent>
         </Card>
-        <Card className="bg-gradient-to-br from-purple-50 to-purple-100 border-purple-200">
+        <Card className=" bg-slate-50 border-purple-200">
           <CardContent className="pt-6">
             <div className="text-center flex items-center justify-center gap-2">
               <Scale className="w-5 h-5 text-purple-600" />
@@ -346,7 +346,7 @@ const HealthComparison: React.FC = () => {
             </div>
           </CardContent>
         </Card>
-        <Card className="bg-gradient-to-br from-orange-50 to-orange-100 border-orange-200">
+        <Card className=" bg-slate-50 border-orange-200">
           <CardContent className="pt-6">
             <div className="text-center flex items-center justify-center gap-2">
               <Ruler className="w-5 h-5 text-orange-600" />

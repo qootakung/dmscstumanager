@@ -36,8 +36,8 @@ const HealthDataFilters: React.FC<HealthDataFiltersProps> = ({
   ];
 
   return (
-    <div className="flex items-center gap-2">
-      <div className="w-[200px]">
+    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+      <div>
         <Select value={selectedGrade} onValueChange={onGradeChange} disabled={isLoading}>
           <SelectTrigger><SelectValue placeholder="เลือกระดับชั้น" /></SelectTrigger>
           <SelectContent>
@@ -47,7 +47,7 @@ const HealthDataFilters: React.FC<HealthDataFiltersProps> = ({
           </SelectContent>
         </Select>
       </div>
-      <div className="w-[200px]">
+      <div>
         <Select value={selectedSemester} onValueChange={onSemesterChange} disabled={isLoading}>
           <SelectTrigger><SelectValue placeholder="เลือกภาคเรียน" /></SelectTrigger>
           <SelectContent>
@@ -57,7 +57,7 @@ const HealthDataFilters: React.FC<HealthDataFiltersProps> = ({
           </SelectContent>
         </Select>
       </div>
-      <div className="w-[200px]">
+      <div>
         <Select value={selectedMonth} onValueChange={onMonthChange} disabled={isLoading}>
           <SelectTrigger><SelectValue placeholder="เลือกเดือน" /></SelectTrigger>
           <SelectContent>
