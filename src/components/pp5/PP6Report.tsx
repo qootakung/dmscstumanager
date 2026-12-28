@@ -137,7 +137,7 @@ const PP6Report: React.FC<Props> = ({
 
   return (
     <div className="space-y-4">
-      <Card className="border-0 shadow-lg bg-gradient-to-r from-cyan-600 to-teal-700">
+      <Card className="border-0 shadow-lg bg-slate-700 ">
         <CardHeader className="pb-2">
           <div className="flex items-center justify-between gap-2">
             <Button variant="ghost" onClick={onBack} className="text-white hover:bg-white/20">

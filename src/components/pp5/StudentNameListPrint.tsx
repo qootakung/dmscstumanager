@@ -85,7 +85,7 @@ const StudentNameListPrint: React.FC<Props> = ({ selectedGrade, selectedSemester
 
   return (
     <div className="space-y-4">
-      <Card className="border-0 shadow-lg bg-gradient-to-r from-sky-600 to-blue-700">
+      <Card className="border-0 shadow-lg bg-slate-700 ">
         <CardHeader className="pb-2">
           <div className="flex items-center justify-between">
             <Button variant="ghost" onClick={onBack} className="text-white hover:bg-white/20">

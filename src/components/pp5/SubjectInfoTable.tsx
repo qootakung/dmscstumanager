@@ -189,7 +189,7 @@ const SubjectInfoTable: React.FC<SubjectInfoTableProps> = ({
   return (
     <>
       <Card className="border-2 border-cyan-200 shadow-lg">
-        <CardHeader className="bg-gradient-to-r from-cyan-500 to-blue-500 text-white rounded-t-lg">
+        <CardHeader className=" bg-slate-700 text-white rounded-t-lg">
           <CardTitle className="flex items-center gap-2">
             <BookOpen className="w-5 h-5" />
             ข้อมูลวิชาเรียน

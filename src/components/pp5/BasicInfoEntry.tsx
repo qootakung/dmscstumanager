@@ -257,7 +257,7 @@ const BasicInfoEntry: React.FC<BasicInfoEntryProps> = ({
         <div className="lg:col-span-2 space-y-6">
           {/* General Info Card */}
           <Card className="border-2 border-blue-200 shadow-lg">
-            <CardHeader className="bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-t-lg">
+            <CardHeader className=" bg-slate-700 text-white rounded-t-lg">
               <CardTitle className="flex items-center gap-2">
                 <School className="w-5 h-5" />
                 ข้อมูลทั่วไป
@@ -347,7 +347,7 @@ const BasicInfoEntry: React.FC<BasicInfoEntryProps> = ({
 
           {/* School Info Card */}
           <Card className="border-2 border-emerald-200 shadow-lg">
-            <CardHeader className="bg-gradient-to-r from-emerald-500 to-teal-600 text-white rounded-t-lg">
+            <CardHeader className=" bg-slate-700 text-white rounded-t-lg">
               <CardTitle className="flex items-center gap-2">
                 <Building className="w-5 h-5" />
                 ข้อมูลสถานศึกษา
@@ -464,7 +464,7 @@ const BasicInfoEntry: React.FC<BasicInfoEntryProps> = ({
         {/* Right Column - Academic Calendar */}
         <div className="space-y-6">
           <Card className="border-2 border-orange-200 shadow-lg">
-            <CardHeader className="bg-gradient-to-r from-orange-500 to-amber-500 text-white rounded-t-lg">
+            <CardHeader className=" bg-slate-700 text-white rounded-t-lg">
               <CardTitle className="flex items-center gap-2">
                 <Calendar className="w-5 h-5" />
                 กำหนดปฏิทินการเรียน
@@ -494,7 +494,7 @@ const BasicInfoEntry: React.FC<BasicInfoEntryProps> = ({
 
           {/* Quick Stats */}
           <Card className="border-2 border-purple-200 shadow-lg">
-            <CardHeader className="bg-gradient-to-r from-purple-500 to-indigo-500 text-white rounded-t-lg py-3">
+            <CardHeader className=" bg-slate-700 text-white rounded-t-lg py-3">
               <CardTitle className="text-base flex items-center gap-2">
                 <BookOpen className="w-4 h-4" />
                 สรุปชั่วโมงเรียน

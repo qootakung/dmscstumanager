@@ -303,7 +303,7 @@ const PP5Attendance: React.FC<PP5AttendanceProps> = ({
   return (
     <div className="space-y-4">
       {/* Header */}
-      <Card className="border-0 shadow-lg bg-gradient-to-r from-green-600 to-emerald-600">
+      <Card className="border-0 shadow-lg bg-slate-700 ">
         <CardHeader className="pb-2">
           <div className="flex items-center justify-between">
             <Button

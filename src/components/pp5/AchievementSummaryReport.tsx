@@ -437,7 +437,7 @@ const AchievementSummaryReport: React.FC<AchievementSummaryReportProps> = ({
         <>
           {/* Page 1 Preview: Grades */}
           <Card className="border-2 shadow-md">
-            <CardHeader className="bg-gradient-to-r from-cyan-600 to-blue-600 text-white py-3 rounded-t-lg">
+            <CardHeader className=" bg-slate-700 text-white py-3 rounded-t-lg">
               <CardTitle className="text-base">หน้าที่ 1: เกรดเฉลี่ยรายวิชา</CardTitle>
             </CardHeader>
             <CardContent className="p-0">
@@ -496,7 +496,7 @@ const AchievementSummaryReport: React.FC<AchievementSummaryReportProps> = ({
 
           {/* Page 2 Preview: Scores */}
           <Card className="border-2 shadow-md">
-            <CardHeader className="bg-gradient-to-r from-emerald-600 to-teal-600 text-white py-3 rounded-t-lg">
+            <CardHeader className=" bg-slate-700 text-white py-3 rounded-t-lg">
               <CardTitle className="text-base">หน้าที่ 2: คะแนนรายวิชา (คะแนนเต็ม 100)</CardTitle>
             </CardHeader>
             <CardContent className="p-0">
