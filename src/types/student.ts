@@ -76,6 +76,8 @@ export interface ReportOptions {
   customColumn2?: string;
   showDate?: boolean;
   selectedDate?: string;
+  /** ปรับความกว้างคอลัมน์ให้สมดุลเต็มหน้ากระดาษ */
+  fitPage?: boolean;
 }
 
 export interface StudentHealthRecord {
