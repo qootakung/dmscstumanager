@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect, useMemo } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -39,6 +40,8 @@ const Reports: React.FC = () => {
     customColumns: 0,
     customColumn1: '',
     customColumn2: '',
+    showDate: false,
+    selectedDate: '',
   });
   const [students, setStudents] = useState<Student[]>([]);
   const [loaded, setLoaded] = useState(false);
@@ -61,7 +64,17 @@ const Reports: React.FC = () => {
   const grades = useMemo(() => sortGrades([...new Set(students.map(s => s.grade).filter(Boolean) as string[])]), [students]);
 
   const handleOptionChange = (field: keyof ReportOptions, value: any) => {
-    setReportOptions(prev => ({ ...prev, [field]: value }));
+    setReportOptions(prev => {
+      // แบบลงทะเบียน: ติ๊กลายมือชื่อและเวลามา-กลับให้อัตโนมัติ เหมือนรายงานครู
+      if (field === 'reportType' && value !== '1') {
+        return {
+          ...prev,
+          reportType: value,
+          additionalFields: { ...prev.additionalFields, signature: true, timeIn: true, signature2: true, timeOut: true },
+        };
+      }
+      return { ...prev, [field]: value };
+    });
   };
 
   const handleAdditionalFieldChange = (field: keyof ReportOptions['additionalFields'], checked: boolean) => {
