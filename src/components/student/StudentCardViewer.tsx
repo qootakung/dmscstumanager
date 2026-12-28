@@ -177,7 +177,7 @@ const StudentCardViewer: React.FC<Props> = ({ username, onLogout }) => {
     : '';
 
   return (
-    <div className="h-screen overflow-hidden bg-gradient-to-br from-indigo-900 via-blue-900 to-sky-800 font-sarabun flex flex-col">
+    <div className="h-screen overflow-hidden bg-slate-700 font-sarabun flex flex-col">
       <header className="z-10 bg-white/10 backdrop-blur-md border-b border-white/10 text-white">
         <div className="max-w-md mx-auto px-3 py-2 flex items-center justify-between">
           <div className="text-sm">
@@ -212,7 +212,7 @@ const StudentCardViewer: React.FC<Props> = ({ username, onLogout }) => {
         ) : (
           <div onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} className="flex-1 flex flex-col min-h-0">
             {/* Hero card */}
-            <div className="relative rounded-3xl p-3 bg-gradient-to-br from-amber-200 via-amber-50 to-amber-200 shadow-2xl border border-amber-300 overflow-hidden">
+            <div className="relative rounded-xl p-3 bg-slate-50 shadow-sm border border-amber-300 overflow-hidden">
               <div className="absolute -top-10 -right-10 w-32 h-32 rounded-full bg-sky-400/30 blur-2xl" />
               <div className="absolute -bottom-12 -left-10 w-32 h-32 rounded-full bg-pink-400/20 blur-2xl" />
 

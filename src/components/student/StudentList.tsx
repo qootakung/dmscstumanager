@@ -13,12 +13,12 @@ interface StudentListProps {
 }
 
 const YearColors = [
-  'from-emerald-500 via-teal-500 to-cyan-500',
-  'from-blue-500 via-indigo-500 to-purple-500',
-  'from-orange-500 via-red-500 to-pink-500',
-  'from-violet-500 via-fuchsia-500 to-rose-500',
-  'from-lime-500 via-green-500 to-emerald-500',
-  'from-cyan-500 via-sky-500 to-blue-500',
+  'bg-slate-700 ',
+  'bg-slate-700 ',
+  'bg-slate-700 ',
+  'bg-slate-700 ',
+  'bg-slate-700 ',
+  'bg-slate-700 ',
 ];
 
 const StudentList: React.FC<StudentListProps> = ({
@@ -47,7 +47,7 @@ const StudentList: React.FC<StudentListProps> = ({
     <div className="overflow-x-auto">
       <table className="w-full">
         <thead>
-          <tr className="bg-gradient-to-r from-slate-100 to-gray-100 border-b border-gray-200">
+          <tr className=" bg-slate-50 border-b border-gray-200">
             <th className="text-left p-4 font-semibold text-gray-700">
               <div className="flex items-center gap-2">
                 <Hash className="w-4 h-4 text-blue-500" />
@@ -73,13 +73,13 @@ const StudentList: React.FC<StudentListProps> = ({
           {yearStudents.map((student, index) => (
             <tr
               key={student.id}
-              className={`border-b border-gray-100 hover:bg-gradient-to-r hover:from-blue-50 hover:to-purple-50 transition-all duration-300 ${
+              className={`border-b border-gray-100 hover:bg-slate-50 transition-all duration-300 ${
                 index % 2 === 0 ? 'bg-white' : 'bg-gray-50/50'
               }`}
             >
               <td className="p-4">
                 <div className="flex items-center gap-3">
-                  <div className={`w-10 h-10 bg-gradient-to-r ${YearColors[yearIndex % YearColors.length]} rounded-xl flex items-center justify-center text-white font-bold text-sm`}>
+                  <div className={`w-10 h-10 ${YearColors[yearIndex % YearColors.length]} rounded-xl flex items-center justify-center text-white font-bold text-sm`}>
                     {student.studentId.slice(-2)}
                   </div>
                   <span className="font-medium text-gray-900">{student.studentId}</span>
@@ -87,7 +87,7 @@ const StudentList: React.FC<StudentListProps> = ({
               </td>
               <td className="p-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 bg-gradient-to-r from-green-400 to-blue-500 rounded-full flex items-center justify-center text-white font-bold text-xs">
+                  <div className="w-8 h-8 bg-slate-700 rounded-full flex items-center justify-center text-white font-bold text-xs">
                     {student.firstNameTh.charAt(0)}
                   </div>
                   <div>
@@ -99,7 +99,7 @@ const StudentList: React.FC<StudentListProps> = ({
                 </div>
               </td>
               <td className="p-4">
-                <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-gradient-to-r from-purple-100 to-blue-100 text-purple-700 border border-purple-200">
+                <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-slate-50 text-purple-700 border border-purple-200">
                   {student.grade}
                 </span>
               </td>
@@ -111,7 +111,7 @@ const StudentList: React.FC<StudentListProps> = ({
                         size="sm"
                         variant="outline"
                         onClick={() => onEdit(student)}
-                        className="bg-gradient-to-r from-blue-500 to-purple-500 text-white border-0 hover:from-blue-600 hover:to-purple-600 shadow-lg transition-all duration-300 transform hover:scale-105"
+                        className=" bg-slate-700 text-white border-0 hover:bg-slate-800 shadow-lg transition-all duration-300"
                       >
                         <Edit className="w-4 h-4" />
                       </Button>
@@ -119,7 +119,7 @@ const StudentList: React.FC<StudentListProps> = ({
                         size="sm"
                         variant="outline"
                         onClick={() => onDelete(student)}
-                        className="bg-gradient-to-r from-red-500 to-pink-500 text-white border-0 hover:from-red-600 hover:to-pink-600 shadow-lg transition-all duration-300 transform hover:scale-105"
+                        className=" bg-slate-700 text-white border-0 hover:bg-slate-800 shadow-lg transition-all duration-300"
                       >
                         <Trash2 className="w-4 h-4" />
                       </Button>
@@ -138,8 +138,8 @@ const StudentList: React.FC<StudentListProps> = ({
 
   if (students.length === 0) {
     return (
-      <Card className="shadow-2xl border-0 rounded-3xl overflow-hidden">
-        <CardHeader className="bg-gradient-to-r from-emerald-500 via-blue-500 to-purple-500 text-white p-6">
+      <Card className="shadow-sm border-0 rounded-xl overflow-hidden">
+        <CardHeader className=" bg-slate-700 text-white p-6">
           <CardTitle className="flex items-center gap-3 text-2xl">
             <div className="p-2 bg-white/20 rounded-xl">
               <Users className="w-6 h-6" />
@@ -149,7 +149,7 @@ const StudentList: React.FC<StudentListProps> = ({
         </CardHeader>
         <CardContent className="p-12">
           <div className="flex flex-col items-center gap-4">
-            <div className="w-20 h-20 bg-gradient-to-r from-gray-200 to-gray-300 rounded-full flex items-center justify-center">
+            <div className="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center">
               <Users className="w-10 h-10 text-gray-400" />
             </div>
             <div>
@@ -165,8 +165,8 @@ const StudentList: React.FC<StudentListProps> = ({
   return (
     <div className="space-y-6">
       {/* Overall Summary */}
-      <Card className="shadow-2xl border-0 rounded-3xl overflow-hidden">
-        <CardHeader className="bg-gradient-to-r from-emerald-500 via-blue-500 to-purple-500 text-white p-6">
+      <Card className="shadow-sm border-0 rounded-xl overflow-hidden">
+        <CardHeader className=" bg-slate-700 text-white p-6">
           <CardTitle className="flex items-center gap-3 text-2xl">
             <div className="p-2 bg-white/20 rounded-xl">
               <Users className="w-6 h-6" />
@@ -186,9 +186,9 @@ const StudentList: React.FC<StudentListProps> = ({
         const gradient = YearColors[yearIndex % YearColors.length];
 
         return (
-          <Card key={year} className="shadow-xl border-0 rounded-3xl overflow-hidden">
+          <Card key={year} className="shadow-xl border-0 rounded-xl overflow-hidden">
             <CardHeader
-              className={`bg-gradient-to-r ${gradient} text-white p-5 cursor-pointer select-none`}
+              className={` ${gradient} text-white p-5 cursor-pointer select-none`}
               onClick={() => toggleYear(year)}
             >
               <div className="flex items-center justify-between">
