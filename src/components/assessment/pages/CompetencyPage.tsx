@@ -376,16 +376,16 @@ const CompetencyPage: React.FC<CompetencyPageProps> = ({ competencyNumber, title
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">{title}</h1>
+          <h1 className="text-xl md:text-3xl font-bold text-gray-900 mb-2">{title}</h1>
           <p className="text-gray-600">ประเมินสมรรถนะนักเรียนในด้านต่างๆ</p>
         </div>
         <div className="flex gap-3">
           <Button 
             onClick={handleSave} 
             disabled={isLoading}
-            className="bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700"
+            className=" bg-slate-700 hover:bg-slate-800 "
           >
             <Save className="w-4 h-4 mr-2" />
             บันทึก

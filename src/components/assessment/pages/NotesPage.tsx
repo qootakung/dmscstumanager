@@ -38,7 +38,7 @@ export const NotesPage = () => {
   return (
     <div className="space-y-6">
       <div className="text-center mb-8">
-        <h2 className="text-3xl font-bold bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent mb-3">
+        <h2 className="text-3xl font-bold text-slate-800 mb-3">
           บันทึกข้อความ
         </h2>
         <p className="text-gray-600 text-lg">
@@ -68,7 +68,7 @@ export const NotesPage = () => {
       </Card>
 
       {selectedAcademicYear && (
-        <Card className="border-0 shadow-lg bg-gradient-to-br from-green-50 to-emerald-50">
+        <Card className="border-0 shadow-lg bg-slate-50 ">
           <CardHeader className="text-center pb-4">
             <CardTitle className="flex items-center justify-center gap-2 text-xl text-green-700">
               <Upload className="h-6 w-6" />
@@ -101,7 +101,7 @@ export const NotesPage = () => {
                         <label htmlFor="notes-file" className="cursor-pointer">
                           <Button 
                             type="button" 
-                            className="bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700"
+                            className=" bg-slate-700 hover:bg-slate-800 "
                             disabled={isUploading}
                             asChild
                           >

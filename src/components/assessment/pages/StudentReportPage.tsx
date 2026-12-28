@@ -502,7 +502,7 @@ export const StudentReportPage = () => {
     <div className="space-y-6">
       {/* Header */}
       <div className="text-center mb-8">
-        <h2 className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent mb-3">
+        <h2 className="text-3xl font-bold text-slate-800 mb-3">
           สรุปผลการประเมินรายชั้นเรียน
         </h2>
         <p className="text-gray-600 text-lg">
@@ -510,7 +510,7 @@ export const StudentReportPage = () => {
         </p>
       </div>
 
-      <Card className="border-0 shadow-lg bg-gradient-to-br from-blue-50 to-purple-50">
+      <Card className="border-0 shadow-lg bg-slate-50 ">
         <CardHeader>
           <CardTitle className="text-xl text-blue-700">ข้อมูลพื้นฐาน</CardTitle>
         </CardHeader>
