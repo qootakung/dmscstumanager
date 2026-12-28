@@ -171,7 +171,7 @@ const Dashboard: React.FC = () => {
   return (
     <div className="p-6 space-y-6">
       {/* Semester Selection */}
-      <Card className="shadow-lg border-0 bg-slate-50 ">
+      <Card className="shadow-lg border-0 bg-gradient-to-br from-white to-gray-50">
         <CardContent className="pt-6">
           <div className="flex items-center gap-4 flex-wrap">
             <Label className="text-lg font-semibold whitespace-nowrap">
@@ -208,7 +208,7 @@ const Dashboard: React.FC = () => {
 
       {/* Statistics Cards with vibrant colors */}
       <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-6 mb-8">
-        <Card className=" bg-slate-700 text-white border-0 shadow-lg hover:shadow-xl transition-shadow">
+        <Card className="bg-gradient-to-br from-blue-500 to-blue-600 text-white border-0 shadow-lg hover:shadow-xl transition-shadow">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">นักเรียนทั้งหมด</CardTitle>
             <Users className="h-6 w-6" />
@@ -219,7 +219,7 @@ const Dashboard: React.FC = () => {
           </CardContent>
         </Card>
 
-        <Card className=" bg-slate-700 text-white border-0 shadow-lg hover:shadow-xl transition-shadow">
+        <Card className="bg-gradient-to-br from-emerald-500 to-emerald-600 text-white border-0 shadow-lg hover:shadow-xl transition-shadow">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">นักเรียนชาย</CardTitle>
             <UserCheck className="h-6 w-6" />
@@ -230,7 +230,7 @@ const Dashboard: React.FC = () => {
           </CardContent>
         </Card>
 
-        <Card className=" bg-slate-700 text-white border-0 shadow-lg hover:shadow-xl transition-shadow">
+        <Card className="bg-gradient-to-br from-amber-500 to-orange-500 text-white border-0 shadow-lg hover:shadow-xl transition-shadow">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">นักเรียนหญิง</CardTitle>
             <UserCheck className="h-6 w-6" />
@@ -241,7 +241,7 @@ const Dashboard: React.FC = () => {
           </CardContent>
         </Card>
 
-        <Card className=" bg-slate-700 text-white border-0 shadow-lg hover:shadow-xl transition-shadow">
+        <Card className="bg-gradient-to-br from-purple-500 to-purple-600 text-white border-0 shadow-lg hover:shadow-xl transition-shadow">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">ปีการศึกษา</CardTitle>
             <Calendar className="h-6 w-6" />
@@ -252,7 +252,7 @@ const Dashboard: React.FC = () => {
           </CardContent>
         </Card>
 
-        <Card className=" bg-slate-700 text-white border-0 shadow-lg hover:shadow-xl transition-shadow">
+        <Card className="bg-gradient-to-br from-teal-500 to-teal-600 text-white border-0 shadow-lg hover:shadow-xl transition-shadow">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">ครูทั้งหมด</CardTitle>
             <UserCog className="h-6 w-6" />
@@ -263,7 +263,7 @@ const Dashboard: React.FC = () => {
           </CardContent>
         </Card>
 
-        <Card className=" bg-slate-700 text-white border-0 shadow-lg hover:shadow-xl transition-shadow">
+        <Card className="bg-gradient-to-br from-rose-500 to-pink-600 text-white border-0 shadow-lg hover:shadow-xl transition-shadow">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">ปีการศึกษาครู</CardTitle>
             <GraduationCap className="h-6 w-6" />
@@ -277,8 +277,8 @@ const Dashboard: React.FC = () => {
 
       {/* Charts with enhanced styling */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card className="shadow-lg border-0 bg-slate-50 ">
-          <CardHeader className=" bg-slate-700 text-white rounded-t-lg">
+        <Card className="shadow-lg border-0 bg-gradient-to-br from-white to-gray-50">
+          <CardHeader className="bg-gradient-to-r from-indigo-500 to-purple-600 text-white rounded-t-lg">
             <CardTitle className="text-lg font-bold">จำนวนนักเรียนแยกตามระดับชั้น</CardTitle>
           </CardHeader>
           <CardContent className="p-6">
@@ -316,8 +316,8 @@ const Dashboard: React.FC = () => {
           </CardContent>
         </Card>
 
-        <Card className="shadow-lg border-0 bg-slate-50 ">
-          <CardHeader className=" bg-slate-700 text-white rounded-t-lg">
+        <Card className="shadow-lg border-0 bg-gradient-to-br from-white to-gray-50">
+          <CardHeader className="bg-gradient-to-r from-emerald-500 to-teal-600 text-white rounded-t-lg">
             <CardTitle className="text-lg font-bold">สัดส่วนนักเรียนแยกตามเพศ</CardTitle>
           </CardHeader>
           <CardContent className="p-6">
@@ -356,8 +356,8 @@ const Dashboard: React.FC = () => {
 
       {/* Enhanced Teacher Position Chart */}
       {teacherStats.total > 0 && (
-        <Card className="shadow-lg border-0 bg-slate-50 ">
-          <CardHeader className=" bg-slate-700 text-white rounded-t-lg">
+        <Card className="shadow-lg border-0 bg-gradient-to-br from-white to-gray-50">
+          <CardHeader className="bg-gradient-to-r from-orange-500 to-red-600 text-white rounded-t-lg">
             <CardTitle className="text-lg font-bold">จำนวนครูแยกตามตำแหน่งและวิทยฐานะ</CardTitle>
             <p className="text-orange-100 text-sm mt-1">เลื่อนเมาส์เพื่อดูชื่อตำแหน่งแบบเต็ม</p>
           </CardHeader>
@@ -391,8 +391,8 @@ const Dashboard: React.FC = () => {
 
       {/* Academic Years with enhanced styling */}
       {studentStats.academicYears.length > 0 && (
-        <Card className="shadow-lg border-0 bg-slate-50 ">
-          <CardHeader className=" bg-slate-700 text-white rounded-t-lg">
+        <Card className="shadow-lg border-0 bg-gradient-to-br from-white to-gray-50">
+          <CardHeader className="bg-gradient-to-r from-rose-500 to-pink-600 text-white rounded-t-lg">
             <CardTitle className="text-lg font-bold">ปีการศึกษาที่มีข้อมูล</CardTitle>
           </CardHeader>
           <CardContent className="p-6">
@@ -400,7 +400,7 @@ const Dashboard: React.FC = () => {
               {studentStats.academicYears.map((year, index) => (
                 <span
                   key={year}
-                  className="px-4 py-2 bg-slate-700 text-white rounded-full text-sm font-medium shadow-md hover:shadow-lg transition-shadow"
+                  className="px-4 py-2 bg-gradient-to-r from-blue-500 to-purple-600 text-white rounded-full text-sm font-medium shadow-md hover:shadow-lg transition-shadow"
                   style={{
                     background: `linear-gradient(135deg, ${gradeColors[index % gradeColors.length]}, ${gradeColors[(index + 1) % gradeColors.length]})`
                   }}

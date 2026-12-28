@@ -313,12 +313,12 @@ const AdminPanel: React.FC = () => {
   const regularUsers = users.filter(user => user.role === 'user').length;
 
   return (
-    <div className="min-h-screen bg-slate-50 p-0 md:p-4">
+    <div className="min-h-screen bg-gradient-to-br from-red-50 via-orange-50 to-yellow-50 p-0 md:p-4">
       <div className="max-w-7xl mx-auto space-y-8">
 
         {/* Statistics Cards */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-          <Card className=" bg-slate-700 text-white shadow-lg hover:shadow-xl transition-all duration-300 border-0">
+          <Card className="bg-gradient-to-r from-emerald-500 to-green-600 text-white shadow-lg hover:shadow-xl transition-all duration-300 border-0">
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
@@ -331,7 +331,7 @@ const AdminPanel: React.FC = () => {
             </CardContent>
           </Card>
 
-          <Card className=" bg-slate-700 text-white shadow-lg hover:shadow-xl transition-all duration-300 border-0">
+          <Card className="bg-gradient-to-r from-blue-500 to-cyan-600 text-white shadow-lg hover:shadow-xl transition-all duration-300 border-0">
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
@@ -344,7 +344,7 @@ const AdminPanel: React.FC = () => {
             </CardContent>
           </Card>
 
-          <Card className=" bg-slate-700 text-white shadow-lg hover:shadow-xl transition-all duration-300 border-0">
+          <Card className="bg-gradient-to-r from-purple-500 to-violet-600 text-white shadow-lg hover:shadow-xl transition-all duration-300 border-0">
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
@@ -357,7 +357,7 @@ const AdminPanel: React.FC = () => {
             </CardContent>
           </Card>
 
-          <Card className=" bg-slate-700 text-white shadow-lg hover:shadow-xl transition-all duration-300 border-0">
+          <Card className="bg-gradient-to-r from-orange-500 to-red-600 text-white shadow-lg hover:shadow-xl transition-all duration-300 border-0">
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
@@ -372,25 +372,25 @@ const AdminPanel: React.FC = () => {
         </div>
 
         {/* Enhanced Tabs */}
-        <div className="bg-white/90 backdrop-blur-sm shadow-sm border-0 rounded-xl overflow-hidden">
-          <div className=" bg-slate-700 p-6">
+        <div className="bg-white/90 backdrop-blur-sm shadow-2xl border-0 rounded-3xl overflow-hidden">
+          <div className="bg-gradient-to-r from-red-500 via-orange-500 to-yellow-500 p-6">
             <h2 className="text-2xl font-bold text-white mb-2">เครื่องมือจัดการ</h2>
             <p className="text-red-100">เลือกเมนูที่ต้องการใช้งาน</p>
           </div>
 
           <div className="p-6">
             <Tabs defaultValue="users" className="w-full">
-              <TabsList className="grid w-full grid-cols-2 bg-slate-50 rounded-2xl p-2 border border-red-100">
+              <TabsList className="grid w-full grid-cols-2 bg-gradient-to-r from-red-50 to-orange-50 rounded-2xl p-2 border border-red-100">
                 <TabsTrigger 
                   value="users" 
-                  className=" data-[state=active]:bg-slate-700 data-[state=active]:text-white rounded-xl transition-all duration-300 flex items-center gap-2"
+                  className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-red-500 data-[state=active]:to-orange-500 data-[state=active]:text-white rounded-xl transition-all duration-300 flex items-center gap-2"
                 >
                   <Users className="w-4 h-4" />
                   จัดการผู้ใช้
                 </TabsTrigger>
                 <TabsTrigger 
                   value="system" 
-                  className=" data-[state=active]:bg-slate-700 data-[state=active]:text-white rounded-xl transition-all duration-300 flex items-center gap-2"
+                  className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-red-500 data-[state=active]:to-orange-500 data-[state=active]:text-white rounded-xl transition-all duration-300 flex items-center gap-2"
                 >
                   <Database className="w-4 h-4" />
                   จัดการระบบ
@@ -400,8 +400,8 @@ const AdminPanel: React.FC = () => {
               <TabsContent value="users" className="mt-6">
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                   {/* Add New User */}
-                  <Card className="shadow-sm border-0 rounded-xl overflow-hidden">
-                    <CardHeader className=" bg-slate-700 text-white p-6">
+                  <Card className="shadow-2xl border-0 rounded-3xl overflow-hidden">
+                    <CardHeader className="bg-gradient-to-r from-blue-500 to-purple-500 text-white p-6">
                       <CardTitle className="flex items-center gap-3 text-xl">
                         <div className="p-2 bg-white/20 rounded-xl">
                           <UserPlus className="w-5 h-5" />
@@ -409,7 +409,7 @@ const AdminPanel: React.FC = () => {
                         เพิ่มผู้ใช้ใหม่
                       </CardTitle>
                     </CardHeader>
-                    <CardContent className="p-6 bg-slate-50 ">
+                    <CardContent className="p-6 bg-gradient-to-br from-blue-50 to-purple-50">
                       <form onSubmit={handleAddUser} className="space-y-4">
                         <div>
                           <Label htmlFor="username" className="text-gray-700 font-medium">ชื่อผู้ใช้</Label>
@@ -474,7 +474,7 @@ const AdminPanel: React.FC = () => {
 
                         <Button
                           type="submit"
-                          className="w-full bg-slate-700 hover:bg-slate-800 text-white shadow-lg transition-all duration-300 rounded-xl"
+                          className="w-full bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600 text-white shadow-lg transition-all duration-300 rounded-xl"
                         >
                           <UserPlus className="w-4 h-4 mr-2" />
                           เพิ่มผู้ใช้
@@ -484,8 +484,8 @@ const AdminPanel: React.FC = () => {
                   </Card>
 
                   {/* User List */}
-                  <Card className="shadow-sm border-0 rounded-xl overflow-hidden">
-                    <CardHeader className=" bg-slate-700 text-white p-6">
+                  <Card className="shadow-2xl border-0 rounded-3xl overflow-hidden">
+                    <CardHeader className="bg-gradient-to-r from-green-500 to-blue-500 text-white p-6">
                       <CardTitle className="flex items-center gap-3 text-xl">
                         <div className="p-2 bg-white/20 rounded-xl">
                           <Users className="w-5 h-5" />
@@ -493,7 +493,7 @@ const AdminPanel: React.FC = () => {
                         รายการผู้ใช้ ({users.length} คน)
                       </CardTitle>
                     </CardHeader>
-                    <CardContent className="p-6 bg-slate-50 max-h-96 overflow-y-auto">
+                    <CardContent className="p-6 bg-gradient-to-br from-green-50 to-blue-50 max-h-96 overflow-y-auto">
                       <div className="space-y-3">
                         {users.map((user) => (
                           <div
@@ -503,8 +503,8 @@ const AdminPanel: React.FC = () => {
                             <div className="flex items-center gap-3">
                               <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
                                 user.role === 'admin' 
-                                ? ' bg-slate-700 ' 
-                                : ' bg-slate-700 '
+                                ? 'bg-gradient-to-r from-red-500 to-orange-500' 
+                                : 'bg-gradient-to-r from-blue-500 to-purple-500'
                               }`}>
                                 {user.role === 'admin' ? (
                                   <Shield className="w-5 h-5 text-white" />
@@ -532,12 +532,12 @@ const AdminPanel: React.FC = () => {
                             </div>
                             <div className="flex items-center gap-2">
                               {user.role === 'admin' && (
-                                <span className="px-3 py-1 bg-slate-700 text-white text-xs rounded-full font-medium">
+                                <span className="px-3 py-1 bg-gradient-to-r from-red-500 to-orange-500 text-white text-xs rounded-full font-medium">
                                   Admin
                                 </span>
                               )}
                               {currentUser?.id === user.id && (
-                                <span className="px-3 py-1 bg-slate-700 text-white text-xs rounded-full font-medium">
+                                <span className="px-3 py-1 bg-gradient-to-r from-green-500 to-blue-500 text-white text-xs rounded-full font-medium">
                                   คุณ
                                 </span>
                               )}
@@ -572,8 +572,8 @@ const AdminPanel: React.FC = () => {
               <TabsContent value="system" className="mt-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   {/* Database Management */}
-                  <Card className="shadow-sm border-0 rounded-xl overflow-hidden">
-                    <CardHeader className=" bg-slate-700 text-white p-6">
+                  <Card className="shadow-2xl border-0 rounded-3xl overflow-hidden">
+                    <CardHeader className="bg-gradient-to-r from-red-500 to-pink-500 text-white p-6">
                       <CardTitle className="flex items-center gap-3 text-xl">
                         <div className="p-2 bg-white/20 rounded-xl">
                           <Database className="w-5 h-5" />
@@ -581,8 +581,8 @@ const AdminPanel: React.FC = () => {
                         จัดการฐานข้อมูล
                       </CardTitle>
                     </CardHeader>
-                    <CardContent className="p-6 bg-slate-50 ">
-                      <div className="p-6 bg-slate-50 border-2 border-yellow-300 rounded-2xl shadow-lg">
+                    <CardContent className="p-6 bg-gradient-to-br from-red-50 to-pink-50">
+                      <div className="p-6 bg-gradient-to-r from-yellow-100 to-red-100 border-2 border-yellow-300 rounded-2xl shadow-lg">
                         <div className="flex items-center gap-3 mb-4">
                           <AlertTriangle className="w-6 h-6 text-red-600" />
                           <p className="text-sm text-red-800 font-semibold">
@@ -593,7 +593,7 @@ const AdminPanel: React.FC = () => {
                         <Button
                           onClick={handleClearAllStudents}
                           variant="destructive"
-                          className="w-full bg-slate-700 hover:bg-slate-800 shadow-lg transition-all duration-300 rounded-xl"
+                          className="w-full bg-gradient-to-r from-red-500 to-pink-500 hover:from-red-600 hover:to-pink-600 shadow-lg transition-all duration-300 rounded-xl"
                           disabled={!isMainAdmin}
                         >
                           <Trash2 className="w-4 h-4 mr-2" />
@@ -607,7 +607,7 @@ const AdminPanel: React.FC = () => {
                         )}
                       </div>
 
-                      <div className="mt-6 p-6 bg-slate-50 border-2 border-emerald-300 rounded-2xl shadow-lg">
+                      <div className="mt-6 p-6 bg-gradient-to-r from-emerald-100 to-teal-100 border-2 border-emerald-300 rounded-2xl shadow-lg">
                         <div className="flex items-center gap-3 mb-4">
                           <Database className="w-6 h-6 text-emerald-700" />
                           <p className="text-sm text-emerald-900 font-semibold">
@@ -617,7 +617,7 @@ const AdminPanel: React.FC = () => {
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                           <Button
                             onClick={() => handleBackup('json')}
-                            className="w-full bg-slate-700 hover:bg-slate-800 text-white shadow-lg rounded-xl"
+                            className="w-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white shadow-lg rounded-xl"
                             disabled={!isMainAdmin}
                           >
                             <Download className="w-4 h-4 mr-2" />
@@ -625,7 +625,7 @@ const AdminPanel: React.FC = () => {
                           </Button>
                           <Button
                             onClick={() => handleBackup('xlsx')}
-                            className="w-full bg-slate-700 hover:bg-slate-800 text-white shadow-lg rounded-xl"
+                            className="w-full bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white shadow-lg rounded-xl"
                             disabled={!isMainAdmin}
                           >
                             <FileSpreadsheet className="w-4 h-4 mr-2" />
@@ -642,8 +642,8 @@ const AdminPanel: React.FC = () => {
                   </Card>
 
                   {/* System Information */}
-                  <Card className="shadow-sm border-0 rounded-xl overflow-hidden">
-                    <CardHeader className=" bg-slate-700 text-white p-6">
+                  <Card className="shadow-2xl border-0 rounded-3xl overflow-hidden">
+                    <CardHeader className="bg-gradient-to-r from-blue-500 to-purple-500 text-white p-6">
                       <CardTitle className="flex items-center gap-3 text-xl">
                         <div className="p-2 bg-white/20 rounded-xl">
                           <Server className="w-5 h-5" />
@@ -651,7 +651,7 @@ const AdminPanel: React.FC = () => {
                         ข้อมูลระบบ
                       </CardTitle>
                     </CardHeader>
-                    <CardContent className="p-6 bg-slate-50 ">
+                    <CardContent className="p-6 bg-gradient-to-br from-blue-50 to-purple-50">
                       <div className="space-y-4">
                         <div className="flex justify-between items-center p-3 bg-white/80 rounded-xl border border-blue-200">
                           <span className="text-gray-700 font-medium">ผู้ใช้ปัจจุบัน:</span>
@@ -679,7 +679,7 @@ const AdminPanel: React.FC = () => {
                           <span className="font-bold text-purple-600">1.0.0</span>
                         </div>
 
-                        <div className="flex justify-between items-center p-3 bg-slate-50 rounded-xl border border-green-200">
+                        <div className="flex justify-between items-center p-3 bg-gradient-to-r from-green-100 to-blue-100 rounded-xl border border-green-200">
                           <span className="text-gray-700 font-medium">สถานะระบบ:</span>
                           <div className="flex items-center gap-2">
                             <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>

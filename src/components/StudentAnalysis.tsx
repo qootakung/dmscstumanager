@@ -234,16 +234,16 @@ const StudentAnalysis: React.FC = () => {
   const subjectAnalysis = selectedSubject ? getSubjectAnalysis(selectedSubject) : { excellent: 0, average: 0, poor: 0 };
 
   return (
-    <div className="min-h-screen bg-slate-50 ">
+    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-white to-pink-50">
       <div className="container mx-auto p-0 md:p-4 space-y-6">
         {/* Header Section */}
         <div className="relative overflow-hidden">
-          <div className="absolute inset-0 bg-slate-700 opacity-10 rounded-xl"></div>
-          <div className="relative text-center bg-white/70 backdrop-blur-sm rounded-xl shadow-lg border border-white/50 p-4 md:p-6">
-            <div className="inline-flex items-center justify-center hidden md:inline-flex w-20 h-20 bg-slate-700 rounded-2xl mb-4">
+          <div className="absolute inset-0 bg-gradient-to-r from-purple-500 via-pink-500 to-rose-500 opacity-10 rounded-3xl"></div>
+          <div className="relative text-center bg-white/70 backdrop-blur-sm rounded-3xl shadow-lg border border-white/50 p-4 md:p-6">
+            <div className="hidden md:inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-purple-400 to-pink-500 rounded-2xl mb-4">
               <BarChart3 className="w-10 h-10 text-white" />
             </div>
-            <h2 className="text-xl md:text-3xl font-bold text-slate-800 mb-2">
+            <h2 className="text-xl md:text-3xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent mb-3">
               วิเคราะห์ผู้เรียนรายวิชา
             </h2>
             <div className="flex items-center justify-center gap-2 mb-2">
@@ -257,10 +257,10 @@ const StudentAnalysis: React.FC = () => {
         {/* Main Content */}
         <div className="bg-white/80 backdrop-blur-sm rounded-2xl shadow-xl border border-white/50 p-6">
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-            <TabsList className="grid w-full h-auto grid-cols-2 md:grid-cols-4 mb-8 bg-slate-50 border border-slate-200 rounded-xl overflow-hidden">
+            <TabsList className="grid w-full h-auto grid-cols-2 md:grid-cols-4 mb-8 bg-gradient-to-r from-slate-100 to-slate-50 border border-slate-200 rounded-xl overflow-hidden">
               <TabsTrigger 
                 value="overview" 
-                className="relative overflow-hidden group data-[state=active]:bg-slate-700 data-[state=active]:text-white data-[state=active]:shadow-lg transition-all duration-300 rounded-lg mx-1 my-1"
+                className="relative overflow-hidden group data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-pink-600 data-[state=active]:text-white data-[state=active]:shadow-lg transition-all duration-300 rounded-lg mx-1 my-1"
               >
                 <div className="flex items-center gap-2 relative z-10">
                   <TrendingUp className="w-4 h-4" />
@@ -270,7 +270,7 @@ const StudentAnalysis: React.FC = () => {
               
               <TabsTrigger 
                 value="analysis"
-                className="relative overflow-hidden group data-[state=active]:bg-slate-700 data-[state=active]:text-white data-[state=active]:shadow-lg transition-all duration-300 rounded-lg mx-1 my-1"
+                className="relative overflow-hidden group data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-500 data-[state=active]:to-cyan-600 data-[state=active]:text-white data-[state=active]:shadow-lg transition-all duration-300 rounded-lg mx-1 my-1"
               >
                 <div className="flex items-center gap-2 relative z-10">
                   <BarChart3 className="w-4 h-4" />
@@ -280,7 +280,7 @@ const StudentAnalysis: React.FC = () => {
               
               <TabsTrigger 
                 value="import"
-                className="relative overflow-hidden group data-[state=active]:bg-slate-700 data-[state=active]:text-white data-[state=active]:shadow-lg transition-all duration-300 rounded-lg mx-1 my-1"
+                className="relative overflow-hidden group data-[state=active]:bg-gradient-to-r data-[state=active]:from-green-500 data-[state=active]:to-emerald-600 data-[state=active]:text-white data-[state=active]:shadow-lg transition-all duration-300 rounded-lg mx-1 my-1"
               >
                 <div className="flex items-center gap-2 relative z-10">
                   <Upload className="w-4 h-4" />
@@ -290,7 +290,7 @@ const StudentAnalysis: React.FC = () => {
               
               <TabsTrigger 
                 value="report"
-                className="relative overflow-hidden group data-[state=active]:bg-slate-700 data-[state=active]:text-white data-[state=active]:shadow-lg transition-all duration-300 rounded-lg mx-1 my-1"
+                className="relative overflow-hidden group data-[state=active]:bg-gradient-to-r data-[state=active]:from-orange-500 data-[state=active]:to-red-600 data-[state=active]:text-white data-[state=active]:shadow-lg transition-all duration-300 rounded-lg mx-1 my-1"
               >
                 <div className="flex items-center gap-2 relative z-10">
                   <FileText className="w-4 h-4" />
@@ -304,7 +304,7 @@ const StudentAnalysis: React.FC = () => {
               <div className="space-y-6">
                 {/* Statistics Cards */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                  <Card className=" bg-slate-700 text-white border-0 shadow-lg">
+                  <Card className="bg-gradient-to-br from-green-500 to-emerald-600 text-white border-0 shadow-lg">
                     <CardHeader className="pb-2">
                       <CardTitle className="text-sm font-medium flex items-center gap-2">
                         <Target className="w-5 h-5" />
@@ -317,7 +317,7 @@ const StudentAnalysis: React.FC = () => {
                     </CardContent>
                   </Card>
 
-                  <Card className=" bg-slate-700 text-white border-0 shadow-lg">
+                  <Card className="bg-gradient-to-br from-amber-500 to-orange-600 text-white border-0 shadow-lg">
                     <CardHeader className="pb-2">
                       <CardTitle className="text-sm font-medium flex items-center gap-2">
                         <Calculator className="w-5 h-5" />
@@ -330,7 +330,7 @@ const StudentAnalysis: React.FC = () => {
                     </CardContent>
                   </Card>
 
-                  <Card className=" bg-slate-700 text-white border-0 shadow-lg">
+                  <Card className="bg-gradient-to-br from-red-500 to-pink-600 text-white border-0 shadow-lg">
                     <CardHeader className="pb-2">
                       <CardTitle className="text-sm font-medium flex items-center gap-2">
                         <BookOpen className="w-5 h-5" />
@@ -649,7 +649,7 @@ const StudentAnalysis: React.FC = () => {
                         />
                         <Button 
                           asChild 
-                          className=" bg-slate-700 hover:bg-slate-800 "
+                          className="bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700"
                           disabled={isUploading}
                         >
                           <label htmlFor="score-upload" className="cursor-pointer">

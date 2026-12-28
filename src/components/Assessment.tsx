@@ -47,7 +47,7 @@ const Assessment = () => {
   };
 
   return (
-      <div className="min-h-screen flex flex-col md:flex-row w-full bg-slate-50 ">
+      <div className="min-h-screen flex flex-col md:flex-row w-full bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50">
         <AssessmentSidebar 
           activeSection={activeSection} 
           onSectionChange={setActiveSection} 
@@ -59,11 +59,11 @@ const Assessment = () => {
             <div className="flex items-center justify-between px-3 md:px-6 py-3 md:py-4">
               <div className="flex items-center gap-4">
                 <div className="flex items-center gap-3">
-                  <div className="p-2 bg-slate-700 rounded-lg">
+                  <div className="p-2 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-lg">
                     <ClipboardList className="h-6 w-6 text-white" />
                   </div>
                   <div>
-                    <h1 className="text-lg md:text-2xl font-bold text-slate-800">
+                    <h1 className="text-lg md:text-2xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
                       แบบประเมินสมรรถนะนักเรียน
                     </h1>
                     <p className="text-sm text-gray-600">ระบบประเมินและติดตามพัฒนาการนักเรียน</p>
