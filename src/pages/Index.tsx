@@ -26,7 +26,9 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
-  DropdownMenuLabel,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
@@ -106,7 +108,7 @@ const Index = () => {
   const isAdmin = currentUser.role === 'admin';
 
   return (
-    <div className="min-h-screen bg-slate-50 ">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
       {/* Header */}
       <header className="bg-white shadow-lg border-b">
         <div className="container mx-auto px-3 md:px-4 py-3 md:py-4 flex flex-wrap gap-2 justify-between items-center">
@@ -170,9 +172,13 @@ const Index = () => {
                     <ChevronDown className="h-4 w-4" />
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="start" className="w-60 max-h-[70vh] overflow-y-auto bg-white border border-gray-200 shadow-lg">
+                <DropdownMenuContent className="w-56 bg-white border border-gray-200 shadow-lg">
                   {/* ข้อมูลนักเรียน Submenu */}
-                  <DropdownMenuLabel className="text-xs text-muted-foreground">ข้อมูลนักเรียน</DropdownMenuLabel>
+                  <DropdownMenuSub>
+                    <DropdownMenuSubTrigger className="cursor-pointer">
+                      ข้อมูลนักเรียน
+                    </DropdownMenuSubTrigger>
+                    <DropdownMenuSubContent className="max-md:-ml-7 bg-white border border-gray-200 shadow-lg">
                       <DropdownMenuItem 
                         className="cursor-pointer"
                         onClick={() => setActiveTab('students')}
@@ -233,6 +239,8 @@ const Index = () => {
                       >
                         แบบบันทึกการเยี่ยมบ้าน
                       </DropdownMenuItem>
+                    </DropdownMenuSubContent>
+                  </DropdownMenuSub>
                   
                   <DropdownMenuSeparator />
                   
@@ -247,7 +255,11 @@ const Index = () => {
                   <DropdownMenuSeparator />
                   
                   {/* บัญชีการเงิน Submenu */}
-                  <DropdownMenuLabel className="text-xs text-muted-foreground">บัญชีการเงิน</DropdownMenuLabel>
+                  <DropdownMenuSub>
+                    <DropdownMenuSubTrigger className="cursor-pointer">
+                      บัญชีการเงิน
+                    </DropdownMenuSubTrigger>
+                    <DropdownMenuSubContent className="max-md:-ml-7 bg-white border border-gray-200 shadow-lg">
                       <DropdownMenuItem 
                         className="cursor-pointer"
                         onClick={() => window.open('https://budgetdm.vercel.app/', '_blank', 'noopener,noreferrer')}
@@ -266,6 +278,8 @@ const Index = () => {
                       >
                         รายงานการเงิน
                       </DropdownMenuItem>
+                    </DropdownMenuSubContent>
+                  </DropdownMenuSub>
                 </DropdownMenuContent>
               </DropdownMenu>
 
