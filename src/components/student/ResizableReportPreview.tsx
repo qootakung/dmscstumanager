@@ -1,11 +1,12 @@
 
 import React, { useState, useEffect } from 'react';
 import type { Student, ReportOptions } from '@/types/student';
+import { formatThaiDate } from '@/utils/teacherReportExcel';
 import { getReportColumns, calculateAge, formatAddress, formatBirthDate } from '@/utils/studentReportUtils';
 import { ResizableTable, ResizableTh, ResizableTd } from '@/components/ui/resizable-table';
 import { saveColumnWidths, saveColumnsLocked, loadColumnsLocked } from '@/utils/columnWidthStorage';
 import ReportColGroup from '@/components/student/ReportColGroup';
-import { getColumnWidths, getDefaultColumnWidths, columnLayoutKey, fixedTableStyle } from '@/utils/studentReportLayout.ts';
+import { getColumnWidths, getDefaultColumnWidths, columnLayoutKey, fixedTableStyle } from '@/utils/studentReportLayout';
 import { Button } from '@/components/ui/button';
 import { Lock, Unlock, RotateCcw } from 'lucide-react';
 
@@ -89,6 +90,9 @@ const ResizableReportPreview: React.FC<ResizableReportPreviewProps> = ({ student
         <p className="text-sm">
           {reportOptions.classLevel === 'all' ? 'ทุกระดับชั้น' : `ระดับชั้น ${reportOptions.classLevel}`} ปีการศึกษา {reportOptions.academicYear}
         </p>
+        {reportOptions.showDate && reportOptions.selectedDate && (
+          <p className="text-sm">วันที่ {formatThaiDate(reportOptions.selectedDate)}</p>
+        )}
       </div>
 
       <div className="text-sm flex justify-start gap-x-4 mb-2 font-sarabun">
@@ -160,18 +164,7 @@ const ResizableReportPreview: React.FC<ResizableReportPreviewProps> = ({ student
                 <ResizableTd width={columnWidths[1]} className="text-center">{student.studentId}</ResizableTd>
                 <ResizableTd width={columnWidths[2]}>{(student.titleTh || '')}{student.firstNameTh} {student.lastNameTh}</ResizableTd>
                 
-                {/* For type 3, add the fixed columns */}
-                {reportOptions.reportType === '3' && (
-                  <>
-                    <ResizableTd width={columnWidths[3]}></ResizableTd>
-                    <ResizableTd width={columnWidths[4]}></ResizableTd>
-                    <ResizableTd width={columnWidths[5]}></ResizableTd>
-                    <ResizableTd width={columnWidths[6]}></ResizableTd>
-                  </>
-                )}
                 
-                {/* Additional fields for non-type-3 reports - Order matches form display */}
-                {reportOptions.reportType !== '3' && (
                   <>
                     {reportOptions.additionalFields.gender && (
                       <ResizableTd width={columnWidths[allColumns.indexOf('เพศ')]} className="text-center">{student.gender === 'ชาย' ? 'ช' : 'ญ'}</ResizableTd>
@@ -225,7 +218,6 @@ const ResizableReportPreview: React.FC<ResizableReportPreviewProps> = ({ student
                       <ResizableTd width={columnWidths[allColumns.length - 1]}></ResizableTd>
                     )}
                   </>
-                )}
               </tr>
             ))}
           </tbody>

@@ -65,7 +65,7 @@ const ReportOptionsForm: React.FC<ReportOptionsFormProps> = ({
   onAdditionalFieldChange,
   children,
 }) => {
-  const fields = FIELDS.filter(([key]) => reportOptions.reportType === '2' || (key !== 'timeIn' && key !== 'timeOut'));
+  const fields = FIELDS;
   const selected = fields.filter(([key]) => reportOptions.additionalFields[key]).length + (reportOptions.customColumns || 0);
 
   return (
@@ -98,8 +98,19 @@ const ReportOptionsForm: React.FC<ReportOptionsFormProps> = ({
         </div>
       )}
 
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="flex items-center space-x-2">
+          <Checkbox id="showDate" checked={!!reportOptions.showDate}
+            onCheckedChange={(checked) => onOptionChange('showDate', !!checked)} />
+          <Label htmlFor="showDate">แสดงวันที่ในรายงาน</Label>
+        </div>
+        {reportOptions.showDate && (
+          <Input type="date" aria-label="เลือกวันที่" className="w-44 bg-white" value={reportOptions.selectedDate || ''}
+            onChange={(e) => onOptionChange('selectedDate', e.target.value)} />
+        )}
+      </div>
+
       <div className="flex flex-wrap items-center gap-2">
-        {reportOptions.reportType !== '3' && (
           <Popover>
             <PopoverTrigger asChild>
               <Button variant="outline" size="sm">
@@ -125,7 +136,6 @@ const ReportOptionsForm: React.FC<ReportOptionsFormProps> = ({
               </div>
             </PopoverContent>
           </Popover>
-        )}
         <Select value={reportOptions.pageOrientation} onValueChange={(v) => onOptionChange('pageOrientation', v)}>
           <SelectTrigger className="h-9 w-36" aria-label="แนวกระดาษ">
             <SelectValue />

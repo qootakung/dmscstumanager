@@ -1,9 +1,10 @@
 
 import React from 'react';
 import type { Student, ReportOptions } from '@/types/student';
+import { formatThaiDate } from '@/utils/teacherReportExcel';
 import { getReportColumns, calculateAge, formatAddress, formatBirthDate } from '@/utils/studentReportUtils';
 import ReportColGroup from '@/components/student/ReportColGroup';
-import { getColumnWidths, fixedTableStyle } from '@/utils/studentReportLayout.ts';
+import { getColumnWidths, fixedTableStyle } from '@/utils/studentReportLayout';
 
 interface ReportPreviewProps {
   students: Student[];
@@ -50,6 +51,9 @@ const ReportPreview: React.FC<ReportPreviewProps> = ({ students, reportOptions }
         <p className="text-sm">
           {reportOptions.classLevel === 'all' ? 'ทุกระดับชั้น' : `ระดับชั้น ${reportOptions.classLevel}`} ปีการศึกษา {reportOptions.academicYear}
         </p>
+        {reportOptions.showDate && reportOptions.selectedDate && (
+          <p className="text-sm">วันที่ {formatThaiDate(reportOptions.selectedDate)}</p>
+        )}
       </div>
 
       <div className="text-sm flex justify-start gap-x-4 mb-2 font-sarabun">
@@ -77,18 +81,7 @@ const ReportPreview: React.FC<ReportPreviewProps> = ({ students, reportOptions }
                 <td className="border border-black px-2 py-1 text-center">{student.studentId}</td>
                 <td className="border border-black px-2 py-1">{(student.titleTh || '')}{student.firstNameTh} {student.lastNameTh}</td>
                 
-                {/* For type 3, add the fixed columns */}
-                {reportOptions.reportType === '3' && (
-                  <>
-                    <td className="border border-black px-2 py-1"></td>
-                    <td className="border border-black px-2 py-1"></td>
-                    <td className="border border-black px-2 py-1"></td>
-                    <td className="border border-black px-2 py-1"></td>
-                  </>
-                )}
                 
-                {/* Additional fields for non-type-3 reports - Order matches form display */}
-                {reportOptions.reportType !== '3' && (
                   <>
                     {reportOptions.additionalFields.gender && (
                       <td className="border border-black px-2 py-1 text-center">{student.gender === 'ชาย' ? 'ช' : 'ญ'}</td>
@@ -137,7 +130,6 @@ const ReportPreview: React.FC<ReportPreviewProps> = ({ students, reportOptions }
                       <td className="border border-black px-2 py-1"></td>
                     )}
                   </>
-                )}
               </tr>
             ))}
           </tbody>

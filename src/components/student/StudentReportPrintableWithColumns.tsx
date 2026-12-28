@@ -1,9 +1,10 @@
 
 import React from 'react';
 import type { Student, ReportOptions } from '@/types/student';
+import { formatThaiDate } from '@/utils/teacherReportExcel';
 import { getReportColumns, calculateAge, formatAddress, formatBirthDate } from '@/utils/studentReportUtils';
 import ReportColGroup from '@/components/student/ReportColGroup';
-import { getColumnWidths, fixedTableStyle, totalWidth } from '@/utils/studentReportLayout.ts';
+import { getColumnWidths, fixedTableStyle, totalWidth } from '@/utils/studentReportLayout';
 
 interface StudentReportPrintableWithColumnsProps {
   students: Student[];
@@ -104,6 +105,9 @@ const StudentReportPrintableWithColumns: React.FC<StudentReportPrintableWithColu
         <p className="text-sm print:text-[16pt]">
           {reportOptions.classLevel === 'all' ? 'ทุกระดับชั้น' : `ระดับชั้น ${reportOptions.classLevel}`} ภาคเรียนที่ {reportOptions.semester} ปีการศึกษา {reportOptions.academicYear}
         </p>
+        {reportOptions.showDate && reportOptions.selectedDate && (
+          <p className="text-sm">วันที่ {formatThaiDate(reportOptions.selectedDate)}</p>
+        )}
       </div>
 
       <div className="text-sm flex justify-start gap-x-4 mb-2 font-sarabun print:text-[16pt] print:font-['TH_SarabunPSK','TH_Sarabun','Sarabun',sans-serif]">
@@ -135,18 +139,7 @@ const StudentReportPrintableWithColumns: React.FC<StudentReportPrintableWithColu
                 <td className="border border-black px-2 py-1 text-center break-words">{student.studentId}</td>
                 <td className="border border-black px-2 py-1 break-words">{(student.titleTh || '')}{student.firstNameTh} {student.lastNameTh}</td>
                 
-                {/* For type 3, add the fixed columns */}
-                {reportOptions.reportType === '3' && (
-                  <>
-                    <td className="border border-black px-2 py-1"></td>
-                    <td className="border border-black px-2 py-1"></td>
-                    <td className="border border-black px-2 py-1"></td>
-                    <td className="border border-black px-2 py-1"></td>
-                  </>
-                )}
                 
-                {/* Additional fields for non-type-3 reports - Order matches form display */}
-                {reportOptions.reportType !== '3' && (
                   <>
                     {reportOptions.additionalFields.gender && (
                       <td className="border border-black px-2 py-1 text-center">{student.gender === 'ชาย' ? 'ช' : 'ญ'}</td>
@@ -200,7 +193,6 @@ const StudentReportPrintableWithColumns: React.FC<StudentReportPrintableWithColu
                       <td className="border border-black px-2 py-1"></td>
                     )}
                   </>
-                )}
               </tr>
             ))}
           </tbody>
