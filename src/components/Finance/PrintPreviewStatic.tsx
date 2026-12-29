@@ -13,18 +13,37 @@ interface PrintPreviewStaticProps {
   paymentOptions: string[];
 }
 
+// ใบหลักฐานการจ่ายเงินใช้ TH Sarabun PSK ตัวปกติ 16pt ทั้งใบ
+// ใช้คลาสซ้อนสองชั้นเพื่อให้ชนะค่าฟอนต์ใน pageStyle ตอนพิมพ์
+const voucherFontCss = `
+  @font-face {
+    font-family: 'VoucherSarabunPSK';
+    src: url('${window.location.origin}/fonts/THSarabunPSK-Regular.ttf') format('truetype');
+    font-weight: 400;
+  }
+  .voucher-print.voucher-print, .voucher-print.voucher-print * {
+    font-family: 'VoucherSarabunPSK', 'TH SarabunPSK', 'TH Sarabun New', sans-serif !important;
+    font-size: 16pt !important;
+    font-weight: 400 !important;
+    line-height: 1 !important;
+    letter-spacing: normal !important;
+  }
+  .voucher-print.voucher-print td, .voucher-print.voucher-print th { padding: 2px 4px !important; }
+  .voucher-print.voucher-print tbody tr { height: 27px !important; }
+  .voucher-print.voucher-print tbody td { white-space: nowrap !important; vertical-align: middle !important; }
+  .voucher-print.voucher-print th { width: auto !important; }
+  .voucher-print.voucher-print th:nth-child(6) { width: 110px !important; }
+  .voucher-print.voucher-print th:nth-child(4) { white-space: nowrap !important; }
+`;
+
 const PrintPreviewStatic = React.forwardRef<HTMLDivElement, PrintPreviewStaticProps>(({ voucherData, paymentOptions }, ref) => {
   return (
-    <div ref={ref} style={{
-      fontFamily: "'TH Sarabun', 'Sarabun', Arial, sans-serif",
-      fontSize: "11px",
+    <div ref={ref} className="voucher-print" style={{
       color: "black",
-      padding: "12px",
-      maxHeight: "297mm",
-      width: "210mm",
-      boxSizing: "border-box",
-      overflow: "hidden"
+      width: "180mm",
+      boxSizing: "border-box"
     }}>
+      <style>{voucherFontCss}</style>
       <PrintHeader
         semester={voucherData.semester}
         academicYear={voucherData.academicYear}
