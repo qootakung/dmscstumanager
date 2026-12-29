@@ -29,8 +29,10 @@ const voucherFontCss = `
     letter-spacing: normal !important;
   }
   .voucher-print.voucher-print td, .voucher-print.voucher-print th { padding: 2px 4px !important; }
-  .voucher-print.voucher-print tbody tr { height: 27px !important; }
+  .voucher-print.voucher-print tbody tr { height: 26px !important; }
   .voucher-print.voucher-print tbody td { white-space: nowrap !important; vertical-align: middle !important; }
+  /* แถวรายชื่อ (ทุกแถวยกเว้นแถวรวม) จัดข้อความชิดด้านล่าง */
+  .voucher-print.voucher-print tbody tr:not(:last-child) td { vertical-align: bottom !important; padding: 4px 4px 0 !important; }
   .voucher-print.voucher-print th { width: auto !important; }
   .voucher-print.voucher-print th:nth-child(6) { width: 110px !important; }
   .voucher-print.voucher-print th:nth-child(4) { white-space: nowrap !important; }
