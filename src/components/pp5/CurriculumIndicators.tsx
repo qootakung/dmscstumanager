@@ -27,15 +27,15 @@ const CurriculumIndicators: React.FC<CurriculumIndicatorsProps> = ({ gradeLevel,
           <style>
             @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@400;700&display=swap');
             * { margin: 0; padding: 0; box-sizing: border-box; }
-            body { font-family: 'TH SarabunPSK', 'TH Sarabun', 'Sarabun', sans-serif; font-size: 16pt; padding: 10mm; }
-            h1 { font-size: 18pt; text-align: center; margin-bottom: 4px; }
-            h2 { font-size: 16pt; margin-top: 12px; margin-bottom: 4px; background: #f0f0f0; padding: 4px 8px; }
-            h3 { font-size: 15pt; margin-top: 8px; margin-bottom: 2px; padding-left: 8px; }
-            .standard-name { font-size: 14pt; color: #333; padding-left: 16px; margin-bottom: 4px; }
+            /* ทุกข้อความ 16pt ระยะบรรทัด 1 เท่า (เหมือนค่า Single ใน MS Word) */
+            body { font-family: 'TH SarabunPSK', 'TH Sarabun', 'Sarabun', sans-serif; font-size: 16pt; line-height: normal; padding: 10mm; }
+            h1 { font-size: 16pt; text-align: center; }
+            h2 { font-size: 16pt; margin-top: 12pt; background: #f0f0f0; padding: 0 8px; break-after: avoid; }
+            h3 { font-size: 16pt; margin-top: 6pt; padding-left: 8px; break-after: avoid; }
+            .standard-name { color: #333; padding-left: 16px; break-after: avoid; }
             .indicator-list { padding-left: 32px; }
-            .indicator-item { font-size: 14pt; margin-bottom: 2px; line-height: 1.4; }
             .indicator-item::before { content: '• '; }
-            .summary { text-align: center; font-size: 14pt; margin-bottom: 8px; }
+            .summary { text-align: center; margin-bottom: 6pt; }
             .page-break { page-break-before: always; }
             @media print {
               body { padding: 10mm; }
