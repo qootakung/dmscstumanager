@@ -1,4 +1,4 @@
-import * as XLSX from 'xlsx';
+import * as XLSX from 'xlsx-js-style';
 import { saveAs } from 'file-saver';
 import type { Teacher } from '@/types/teacher';
 import type { TeacherReportOptions } from '@/types/teacherReport';
@@ -28,10 +28,10 @@ export const generateTeacherExcel = (
 
   // Define styles with enhanced black borders
   const borderAll = { top: { style: "thin", color: { rgb: "000000" } }, bottom: { style: "thin", color: { rgb: "000000" } }, left: { style: "thin", color: { rgb: "000000" } }, right: { style: "thin", color: { rgb: "000000" } } };
-  const titleStyle = { font: { name: 'Sarabun', sz: 14, bold: true }, alignment: { horizontal: "center", vertical: "center" } };
-  const subtitleStyle = { font: { name: 'Sarabun', sz: 12 }, alignment: { horizontal: "center", vertical: "center" } };
-  const tableHeaderStyle = { font: { name: 'Sarabun', sz: 11, bold: true }, border: borderAll, alignment: { horizontal: "center", vertical: "center" } };
-  const cellStyle = { font: { name: 'Sarabun', sz: 11 }, border: borderAll };
+  const titleStyle = { font: { name: 'TH SarabunPSK', sz: 16, bold: true }, alignment: { horizontal: "center", vertical: "center" } };
+  const subtitleStyle = { font: { name: 'TH SarabunPSK', sz: 16 }, alignment: { horizontal: "center", vertical: "center" } };
+  const tableHeaderStyle = { font: { name: 'TH SarabunPSK', sz: 16, bold: true }, border: borderAll, alignment: { horizontal: "center", vertical: "center" } };
+  const cellStyle = { font: { name: 'TH SarabunPSK', sz: 16 }, border: borderAll };
   const cellCenterStyle = { ...cellStyle, alignment: { horizontal: "center" } };
 
   // Create worksheet
@@ -239,8 +239,8 @@ export const generateTeacherExcel = (
   ws['!cols'] = colWidths;
 
   // Row heights
-  const rowHeights = [{ hpt: 24 }, { hpt: 18 }];
-  if (reportOptions.showDate && reportOptions.selectedDate) rowHeights.push({ hpt: 18 });
+  const rowHeights = [{ hpt: 26 }, { hpt: 24 }];
+  if (reportOptions.showDate && reportOptions.selectedDate) rowHeights.push({ hpt: 24 });
   ws['!rows'] = rowHeights;
 
   // Generate file
