@@ -1,5 +1,5 @@
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -29,30 +29,34 @@ import {
   ArrowLeft
 } from 'lucide-react';
 import { generateAcademicYears, gradeOptions } from '@/utils/data';
-import BasicInfoEntry from './BasicInfoEntry';
-import PP5StudentInfo from './PP5StudentInfo';
-import PP5Attendance from './PP5Attendance';
-import PP5AttendanceHoursSummary from './PP5AttendanceHoursSummary';
-import CurriculumIndicators from './CurriculumIndicators';
-import ScoreRatioConfig from './ScoreRatioConfig';
-import IndicatorScoreEntry from './IndicatorScoreEntry';
-import ElectiveScoreEntry from './ElectiveScoreEntry';
-import StandardReport from './StandardReport';
-import AchievementSummaryReport from './AchievementSummaryReport';
-import AchievementChartReport from './AchievementChartReport';
-import AchievementAnalysisReport from './AchievementAnalysisReport';
-import DesirableTraitsAssessment from './DesirableTraitsAssessment';
-import ReadingAnalysisAssessment from './ReadingAnalysisAssessment';
-import StudentActivityAssessment from './StudentActivityAssessment';
-import IndicatorCountTable from './IndicatorCountTable';
-import StudentNameListPrint from './StudentNameListPrint';
-import GradeDecision from './GradeDecision';
-import FixGrades from './FixGrades';
-import PP5Cover from './PP5Cover';
-import PP5PrintCenter from './PP5PrintCenter';
-import PP5Backup from './PP5Backup';
-import type { SubjectInfo } from './types';
-import { getDefaultSubjectsForGrade } from './types';
+import BasicInfoEntry from './pp5/BasicInfoEntry';
+import PP5StudentInfo from './pp5/PP5StudentInfo';
+import PP5Attendance from './pp5/PP5Attendance';
+import PP5AttendanceHoursSummary from './pp5/PP5AttendanceHoursSummary';
+import CurriculumIndicators from './pp5/CurriculumIndicators';
+import ScoreRatioConfig from './pp5/ScoreRatioConfig';
+import IndicatorScoreEntry from './pp5/IndicatorScoreEntry';
+import ElectiveScoreEntry from './pp5/ElectiveScoreEntry';
+import StandardReport from './pp5/StandardReport';
+import AchievementSummaryReport from './pp5/AchievementSummaryReport';
+import AchievementChartReport from './pp5/AchievementChartReport';
+import AchievementAnalysisReport from './pp5/AchievementAnalysisReport';
+import DesirableTraitsAssessment from './pp5/DesirableTraitsAssessment';
+import ReadingAnalysisAssessment from './pp5/ReadingAnalysisAssessment';
+import StudentActivityAssessment from './pp5/StudentActivityAssessment';
+import IndicatorCountTable from './pp5/IndicatorCountTable';
+import StudentNameListPrint from './pp5/StudentNameListPrint';
+import GradeDecision from './pp5/GradeDecision';
+import FixGrades from './pp5/FixGrades';
+import PP5Cover from './pp5/PP5Cover';
+import PP5PrintCenter from './pp5/PP5PrintCenter';
+import PP6Report from './pp5/PP6Report';
+import PP5Backup from './pp5/PP5Backup';
+import { toast } from 'sonner';
+import PP5CloudGate from './pp5/PP5CloudGate';
+import { PP5_YEAR_SEMESTER, runYearMigrationOnce } from '@/utils/pp5YearMigration';
+import type { SubjectInfo } from './pp5/types';
+import { getDefaultSubjectsForGrade } from './pp5/types';
 
 // Types for PP5 system
 interface PP5MenuCategory {
@@ -86,17 +90,6 @@ const getCustomElectives = (grade: string, academicYear: string, semester: strin
   return [];
 };
 
-// Calculate current semester based on Thai school calendar
-const getCurrentSemester = () => {
-  const now = new Date();
-  const month = now.getMonth() + 1;
-  const day = now.getDate();
-  // Semester 1: May 16 - October 31, Semester 2: November 1 - May 15
-  if ((month === 5 && day >= 16) || (month > 5 && month <= 10)) {
-    return '1';
-  }
-  return '2';
-};
 
 // Calculate current Thai academic year (พ.ศ.) based on school calendar
 // Academic year rolls over on May 16
@@ -109,11 +102,19 @@ const getCurrentAcademicYear = (): string => {
   return String(gregorianYear + 543);
 };
 
-const PP5Management: React.FC = () => {
+const PP5ManagementInner: React.FC<{ initialSection?: string }> = ({ initialSection }) => {
   const [selectedGrade, setSelectedGrade] = useState<string>('ป.1');
-  const [selectedSemester, setSelectedSemester] = useState<string>(getCurrentSemester());
+  const [selectedSemester] = useState<string>(PP5_YEAR_SEMESTER); // ปพ.5 ทำรายปี ใช้ภาคเรียนที่ 2 เป็นค่าคงที่
+
+  // ย้ายข้อมูลที่เคยกรอกไว้ในภาคเรียนที่ 1 มาไว้ที่ภาคเรียนที่ 2 (ครั้งเดียว ไม่ทับของเดิม)
+  useEffect(() => {
+    const r = runYearMigrationOnce(localStorage);
+    if (r && r.copied > 0) {
+      toast.success(`ปพ.5 เปลี่ยนเป็นรายปี: คัดลอกข้อมูลภาคเรียนที่ 1 มาใช้แล้ว ${r.copied} รายการ`);
+    }
+  }, []);
   const [selectedAcademicYear, setSelectedAcademicYear] = useState<string>(getCurrentAcademicYear());
-  const [activeSection, setActiveSection] = useState<string | null>(null);
+  const [activeSection, setActiveSection] = useState<string | null>(initialSection ?? null);
 
   const academicYears = generateAcademicYears();
   const primaryGrades = gradeOptions.filter(g => g.startsWith('ป.'));
@@ -181,6 +182,7 @@ const PP5Management: React.FC = () => {
         { id: 'analysis-result', label: 'วิเคราะห์ผลสัมฤทธิ์ฯ', icon: ClipboardList },
         { id: 'pp5-cover', label: 'หน้าปก ปพ.5', icon: FileText },
         { id: 'pp5-print', label: 'การสั่งพิมพ์ ปพ.5', icon: Printer },
+        { id: 'pp6', label: 'ปพ.6 รายงานรายบุคคล', icon: FileText },
       ]
     },
     {
@@ -261,6 +263,7 @@ const PP5Management: React.FC = () => {
         selectedSemester={selectedSemester}
         selectedAcademicYear={selectedAcademicYear}
         onBack={handleBack}
+        onContextChange={(g, y) => { setSelectedGrade(g); setSelectedAcademicYear(y); }}
       />
     );
   }
@@ -356,6 +359,23 @@ const PP5Management: React.FC = () => {
         selectedSemester={selectedSemester}
         selectedAcademicYear={selectedAcademicYear}
         onBack={handleBack}
+      />
+    );
+  }
+
+  // ปพ.6 ใช้ข้อมูลชุดเดียวกับ ปพ.5
+  if (activeSection === 'learning-reports-pp6') {
+    return (
+      <PP6Report
+        selectedGrade={selectedGrade}
+        selectedSemester={selectedSemester}
+        selectedAcademicYear={selectedAcademicYear}
+        onBack={handleBack}
+        onOpenSection={setActiveSection}
+        onGradeChange={setSelectedGrade}
+        onYearChange={setSelectedAcademicYear}
+        grades={primaryGrades}
+        years={academicYears}
       />
     );
   }
@@ -598,19 +618,7 @@ const PP5Management: React.FC = () => {
                 </SelectContent>
               </Select>
             </div>
-            <div className="flex items-center gap-2">
-              <label className="text-white font-medium whitespace-nowrap">ภาคเรียน:</label>
-              <Select value={selectedSemester} onValueChange={setSelectedSemester}>
-                <SelectTrigger className="w-20 bg-white/90 border-0">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="1">1</SelectItem>
-                  <SelectItem value="2">2</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-2">
               <label className="text-white font-medium whitespace-nowrap">ระดับชั้น:</label>
               <Select value={selectedGrade} onValueChange={setSelectedGrade}>
                 <SelectTrigger className="w-24 bg-white/90 border-0">
@@ -648,7 +656,7 @@ const PP5Management: React.FC = () => {
                     variant="outline"
                     onClick={() => handleMenuClick(category.id, item.id)}
                     className={`
-                      h-auto py-3 px-3 
+                      h-auto min-w-0 whitespace-normal py-3 px-2
                       bg-white/80 hover:bg-white 
                       border-2 ${category.borderColor}
                       ${category.color}
@@ -660,7 +668,7 @@ const PP5Management: React.FC = () => {
                     `}
                   >
                     <item.icon className="w-5 h-5" />
-                    <span className="text-center leading-tight">{item.label}</span>
+                    <span className="w-full break-words text-center leading-snug text-balance">{item.label}</span>
                   </Button>
                 ))}
               </div>
@@ -683,7 +691,7 @@ const PP5Management: React.FC = () => {
               </span>
               <span className="flex items-center gap-2">
                 <div className="w-3 h-3 rounded-full bg-blue-500"></div>
-                ปีการศึกษา {selectedAcademicYear} ภาคเรียนที่ {selectedSemester}
+                ปีการศึกษา {selectedAcademicYear} สรุปผลสิ้นปี
               </span>
             </div>
             <div className="text-gray-500">
@@ -695,5 +703,11 @@ const PP5Management: React.FC = () => {
     </div>
   );
 };
+
+const PP5Management: React.FC<{ initialSection?: string }> = ({ initialSection }) => (
+  <PP5CloudGate>
+    <PP5ManagementInner initialSection={initialSection} />
+  </PP5CloudGate>
+);
 
 export default PP5Management;
