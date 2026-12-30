@@ -28,6 +28,15 @@ const PP5CloudGate: React.FC<{ children: React.ReactNode }> = ({ children }) => 
   const [conflicts, setConflicts] = useState<Conflict[]>(getConflicts());
   const [note, setNote] = useState('');
   const [offlineStart, setOfflineStart] = useState(false);
+  const [hideBadge, setHideBadge] = useState(false);
+
+  // สถานะปกติแสดง 2.5 วินาทีแล้วซ่อน ส่วนสถานะที่ยังต้องระวังค้างไว้ให้เห็น
+  useEffect(() => {
+    setHideBadge(false);
+    if (!ready || (sync !== 'saved' && sync !== 'idle')) return;
+    const timer = window.setTimeout(() => setHideBadge(true), 2500);
+    return () => window.clearTimeout(timer);
+  }, [sync, ready]);
 
   useEffect(() => {
     installPP5Sync();
@@ -95,12 +104,12 @@ const PP5CloudGate: React.FC<{ children: React.ReactNode }> = ({ children }) => 
         </div>
       )}
       {children}
-      <div className="fixed bottom-4 right-4 z-50">
+      {!hideBadge && <div className="fixed bottom-4 right-4 z-50">
         <span className={`flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium shadow ${cls}`}>
           <Icon className={`h-3.5 w-3.5 ${spin ? 'animate-spin' : ''}`} />
           {text}
         </span>
-      </div>
+      </div>}
     </>
   );
 };
