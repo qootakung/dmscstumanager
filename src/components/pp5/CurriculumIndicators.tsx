@@ -10,6 +10,24 @@ interface CurriculumIndicatorsProps {
   onBack: () => void;
 }
 
+// แบ่งคำไทยด้วยพจนานุกรมของเบราว์เซอร์ แล้วแทรกช่องว่างกว้างศูนย์ระหว่างคำ
+// ให้ตัดบรรทัดตรงรอยต่อคำ และกระจายข้อความเต็มบรรทัดแบบ "กระจายแบบไทย" ได้
+const thaiWords = (text: string): React.ReactNode => {
+  const Segmenter = (Intl as any).Segmenter;
+  if (!Segmenter) return text;
+  const parts: string[] = Array.from(
+    new Segmenter('th', { granularity: 'word' }).segment(text) as Iterable<{ segment: string }>,
+    (s) => s.segment,
+  );
+  const thai = /[\u0E01-\u0E4E]/;
+  return parts.map((part, i) => (
+    <React.Fragment key={i}>
+      {i > 0 && thai.test(part[0]) && thai.test(parts[i - 1].slice(-1)) && <span className="ws"> </span>}
+      {part}
+    </React.Fragment>
+  ));
+};
+
 const CurriculumIndicators: React.FC<CurriculumIndicatorsProps> = ({ gradeLevel, onBack }) => {
   const printRef = useRef<HTMLDivElement>(null);
 
@@ -21,20 +39,25 @@ const CurriculumIndicators: React.FC<CurriculumIndicatorsProps> = ({ gradeLevel,
     if (!printWindow || !printRef.current) return;
 
     printWindow.document.write(`
-      <html>
+      <html lang="th">
         <head>
+          <meta charset="utf-8" />
           <title>ตัวชี้วัดชั้น ${gradeLevel}</title>
           <style>
             @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@400;700&display=swap');
             * { margin: 0; padding: 0; box-sizing: border-box; }
-            /* ทุกข้อความ 16pt, 1.3 = บรรทัดเดี่ยวของ TH Sarabun PSK ใน MS Word, ไม่เว้นระยะก่อน/หลังย่อหน้า */
-            body { font-family: 'TH SarabunPSK', 'TH Sarabun', 'Sarabun', sans-serif; font-size: 16pt; line-height: 1.3; padding: 10mm; }
+            /* ทุกข้อความ 16pt, ระยะบรรทัด 1, ไม่เว้นระยะก่อน/หลังย่อหน้า */
+            body { font-family: 'TH SarabunPSK', 'TH Sarabun', 'Sarabun', sans-serif; font-size: 16pt; line-height: 1; padding: 10mm; }
             h1 { font-size: 16pt; text-align: center; }
             h2 { font-size: 16pt; background: #f0f0f0; padding: 0 8px; break-after: avoid; }
             h3 { font-size: 16pt; padding-left: 8px; break-after: avoid; }
             .standard-name { color: #333; padding-left: 16px; break-after: avoid; }
             .indicator-list { padding-left: 32px; }
+            .indicator-item { padding-left: 1.45em; text-indent: -1.45em; }
             .indicator-item::before { content: '• '; }
+            /* จัดข้อความกระจายเต็มบรรทัด และไม่ให้ข้อความหนึ่งข้อถูกตัดข้ามหน้า */
+            .standard-name, .indicator-item { text-align: justify; break-inside: avoid; }
+            .ws { font-size: 0; }
             .summary { text-align: center; }
             .page-break { page-break-before: always; }
             @media print {
@@ -144,12 +167,12 @@ const CurriculumIndicators: React.FC<CurriculumIndicatorsProps> = ({ gradeLevel,
                   <div key={`print-${item.subject.id}-${item.standard.code}-${idx}`}>
                     <h3>{item.subject.strand}</h3>
                     <div className="standard-name">
-                      มาตรฐาน {item.standard.code}: {item.standard.name}
+                      มาตรฐาน {item.standard.code}: {thaiWords(item.standard.name)}
                     </div>
                     <div className="indicator-list">
                       {item.indicators.map((ind, i) => (
                         <div key={ind.id} className="indicator-item">
-                          {i + 1}. {ind.text}
+                          {i + 1}. {thaiWords(ind.text)}
                         </div>
                       ))}
                     </div>
