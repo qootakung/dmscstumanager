@@ -120,7 +120,7 @@ const PP5PrintCenter: React.FC<Props> = ({ selectedGrade, selectedSemester, sele
     if (selected.includes('front')) {
       const cover = readJSON(`pp5-cover-${selectedGrade}-${selectedAcademicYear}-${selectedSemester}`);
       const sign = (name: string, role: string) => `
-        <div style="text-align:center;min-width:230px;line-height:1.6;margin-top:12mm">
+        <div style="text-align:center;min-width:230px;line-height:1;margin-top:12mm">
           ลงชื่อ .....................................................<br/>
           ( ${name || '.....................................................'} )<br/>${role}
         </div>`;
@@ -257,8 +257,8 @@ const PP5PrintCenter: React.FC<Props> = ({ selectedGrade, selectedSemester, sele
           <div style="font-size:18pt">โรงเรียน${info?.schoolName || 'บ้านดอนมูล'}</div>
         </div>
         <div style="display:flex;justify-content:space-around;margin-top:24mm">
-          <div style="text-align:center;line-height:1.6">ลงชื่อ .....................................................<br/>( ${info?.homeTeacher1 || '.........................................'} )<br/>ครูผู้สอน</div>
-          <div style="text-align:center;line-height:1.6">ลงชื่อ .....................................................<br/>( ${info?.administratorName || '.........................................'} )<br/>ผู้อำนวยการโรงเรียน</div>
+          <div style="text-align:center;line-height:1">ลงชื่อ .....................................................<br/>( ${info?.homeTeacher1 || '.........................................'} )<br/>ครูผู้สอน</div>
+          <div style="text-align:center;line-height:1">ลงชื่อ .....................................................<br/>( ${info?.administratorName || '.........................................'} )<br/>ผู้อำนวยการโรงเรียน</div>
         </div>`);
       results.forEach(r => {
         pages.push(`${header(`ผลการเรียนรายวิชาเพิ่มเติม : ${r.def.name}`)}
@@ -385,8 +385,8 @@ const PP5PrintCenter: React.FC<Props> = ({ selectedGrade, selectedSemester, sele
           }).join('')}</tbody>
         </table>
         <div style="display:flex;justify-content:space-around;margin-top:16mm">
-          <div style="text-align:center;line-height:1.6">ลงชื่อ .....................................................<br/>( ${info?.homeTeacher1 || '.........................................'} )<br/>ครูผู้รับผิดชอบกิจกรรม</div>
-          <div style="text-align:center;line-height:1.6">ลงชื่อ .....................................................<br/>( ${info?.administratorName || '.........................................'} )<br/>ผู้อำนวยการโรงเรียน</div>
+          <div style="text-align:center;line-height:1">ลงชื่อ .....................................................<br/>( ${info?.homeTeacher1 || '.........................................'} )<br/>ครูผู้รับผิดชอบกิจกรรม</div>
+          <div style="text-align:center;line-height:1">ลงชื่อ .....................................................<br/>( ${info?.administratorName || '.........................................'} )<br/>ผู้อำนวยการโรงเรียน</div>
         </div>`);
     }
 
@@ -406,8 +406,8 @@ const PP5PrintCenter: React.FC<Props> = ({ selectedGrade, selectedSemester, sele
           </table>
           <div style="margin-top:6px;font-size:16pt">เกณฑ์การประเมิน : มีเวลาเข้าร่วมกิจกรรมไม่น้อยกว่าร้อยละ 80 และผ่านจุดประสงค์สำคัญของกิจกรรม</div>
           <div style="display:flex;justify-content:space-around;margin-top:14mm">
-            <div style="text-align:center;line-height:1.6">ลงชื่อ .....................................................<br/>( ${activityData?.teacherNames?.[a.key] || info?.homeTeacher1 || '.........................................'} )<br/>ครูผู้สอนกิจกรรม</div>
-            <div style="text-align:center;line-height:1.6">ลงชื่อ .....................................................<br/>( ${info?.administratorName || '.........................................'} )<br/>ผู้อำนวยการโรงเรียน</div>
+            <div style="text-align:center;line-height:1">ลงชื่อ .....................................................<br/>( ${activityData?.teacherNames?.[a.key] || info?.homeTeacher1 || '.........................................'} )<br/>ครูผู้สอนกิจกรรม</div>
+            <div style="text-align:center;line-height:1">ลงชื่อ .....................................................<br/>( ${info?.administratorName || '.........................................'} )<br/>ผู้อำนวยการโรงเรียน</div>
           </div>`);
       });
     }
@@ -445,8 +445,8 @@ const PP5PrintCenter: React.FC<Props> = ({ selectedGrade, selectedSemester, sele
 
       const signPair = `
         <div style="display:flex;justify-content:space-around;margin-top:12mm">
-          <div style="text-align:center;line-height:1.6">ลงชื่อ .....................................................<br/>( ${info?.homeTeacher1 || '.........................................'} )<br/>ครูประจำชั้น</div>
-          <div style="text-align:center;line-height:1.6">ลงชื่อ .....................................................<br/>( ${info?.administratorName || '.........................................'} )<br/>ผู้อำนวยการโรงเรียน</div>
+          <div style="text-align:center;line-height:1">ลงชื่อ .....................................................<br/>( ${info?.homeTeacher1 || '.........................................'} )<br/>ครูประจำชั้น</div>
+          <div style="text-align:center;line-height:1">ลงชื่อ .....................................................<br/>( ${info?.administratorName || '.........................................'} )<br/>ผู้อำนวยการโรงเรียน</div>
         </div>`;
 
       students.forEach(s => {
@@ -529,12 +529,12 @@ const PP5PrintCenter: React.FC<Props> = ({ selectedGrade, selectedSemester, sele
   const handlePrint = () => {
     if (selected.length === 0) { toast.error('กรุณาเลือกอย่างน้อย 1 ส่วน'); return; }
     const css = `.rot { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; height: 155px; font-size: 15pt; line-height: 1; margin: 0 auto; }
-      table { line-height: 1.15; }
+      body, table { line-height: 1; }
       th, td { height: 7mm; }
-      .compact th, .compact td { height: auto; padding: 0 5px; line-height: 1.1; }
+      .compact th, .compact td { height: auto; padding: 0 5px; line-height: 1; }
       @page info-landscape { size: A4 landscape; margin: 10mm; }
       .info-page { page: info-landscape; }
-      .info-table { margin-top: 8px; font-size: 16pt; line-height: 1.15; }
+      .info-table { margin-top: 8px; font-size: 16pt; }
       .info-table th, .info-table td { padding: 1px 6px; height: 7mm; }
       .nw { white-space: nowrap; }`;
     // ถ้าเลือกพิมพ์หน้านี้หน้าเดียว ตั้งกระดาษทั้งเอกสารเป็นแนวนอนด้วย
