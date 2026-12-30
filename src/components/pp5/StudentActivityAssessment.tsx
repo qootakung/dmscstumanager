@@ -393,7 +393,7 @@ const ActivityPrintable: React.FC<PrintProps> = ({ activities, students, scores,
         .act-table th { background: #eef2ff; text-align: center; }
         .act-table td.num { text-align: center; }
         .act-table tbody td { height: ${rowMm}mm; padding: 0 2px; font-size: ${rowPt}pt; line-height: 1; white-space: nowrap; }
-        .act-table tbody td span { font-size: ${Math.min(12.5, rowPt)}pt; font-weight: bold; }
+        .act-table tbody td span { font-size: ${Math.min(12.5, rowPt)}pt; font-weight: normal; }
         .act-sheet { break-inside: avoid; page-break-inside: avoid; }
       `}</style>
 
