@@ -9,7 +9,18 @@ import { getStudents } from '@/utils/studentStorage';
 import type { Student } from '@/types/student';
 import { createRoot } from 'react-dom/client';
 import { toast } from 'sonner';
-import { getHomeroomTeacher } from '@/utils/homeroomTeacher';
+import { getBasicInfo } from '@/utils/pp5GradeCalc';
+
+/** ครูประจำชั้นคนที่ 1 จากข้อมูลพื้นฐาน ปพ.5 (ถ้าไม่มีใช้จากหน้าปก) */
+const getHomeroomTeacher = (grade: string, academicYear: string, semester: string): string => {
+  const fromBasic = getBasicInfo(grade, academicYear, semester)?.homeTeacher1;
+  if (fromBasic) return fromBasic;
+  try {
+    return JSON.parse(localStorage.getItem(`pp5-cover-${grade}-${academicYear}-${semester}`) || '{}')?.teacher1 || '';
+  } catch {
+    return '';
+  }
+};
 
 const primaryGrades = ['ป.1', 'ป.2', 'ป.3', 'ป.4', 'ป.5', 'ป.6'];
 
