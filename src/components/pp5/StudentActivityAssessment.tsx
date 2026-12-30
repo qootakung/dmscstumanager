@@ -11,6 +11,18 @@ import type { Student } from '@/types/student';
 import { createRoot } from 'react-dom/client';
 import { toast } from 'sonner';
 import { ACTIVITY_DEFS, ACTIVITY_PASS_THRESHOLD, activityStorageKey } from '@/utils/pp5Activities';
+import { getBasicInfo } from '@/utils/pp5GradeCalc';
+
+/** ครูประจำชั้นคนที่ 1 จากข้อมูลพื้นฐาน ปพ.5 (ถ้าไม่มีใช้จากหน้าปก) */
+const getHomeroomTeacher = (grade: string, academicYear: string, semester: string): string => {
+  const fromBasic = getBasicInfo(grade, academicYear, semester)?.homeTeacher1;
+  if (fromBasic) return fromBasic;
+  try {
+    return JSON.parse(localStorage.getItem(`pp5-cover-${grade}-${academicYear}-${semester}`) || '{}')?.teacher1 || '';
+  } catch {
+    return '';
+  }
+};
 
 const primaryGrades = ['ป.1', 'ป.2', 'ป.3', 'ป.4', 'ป.5', 'ป.6'];
 
@@ -131,6 +143,8 @@ const StudentActivityAssessment: React.FC<Props> = ({
     return { attended, total, pass: total > 0 && attended / total >= PASS_THRESHOLD };
   };
 
+  const homeroomTeacher = getHomeroomTeacher(currentGrade, selectedAcademicYear, selectedSemester);
+
   const currentDef = ACTIVITIES.find(a => a.key === activeTab)!;
 
   const handlePrint = () => {
@@ -149,6 +163,7 @@ const StudentActivityAssessment: React.FC<Props> = ({
         students={students}
         scores={scores}
         teacherNames={teacherNames}
+        homeroomTeacher={homeroomTeacher}
         grade={currentGrade}
         semester={selectedSemester}
         academicYear={selectedAcademicYear}
@@ -213,7 +228,7 @@ const StudentActivityAssessment: React.FC<Props> = ({
                     <Input
                       value={teacherNames[def.key]}
                       onChange={e => setTeacherNames(prev => ({ ...prev, [def.key]: e.target.value }))}
-                      placeholder={`ชื่อครูผู้สอน${def.name}`}
+                      placeholder={homeroomTeacher || `ชื่อครูผู้สอน${def.name}`}
                     />
                   </div>
                   <div className="flex items-center gap-2">
@@ -342,11 +357,15 @@ interface PrintProps {
   semester: string;
   academicYear: string;
   summaryOnly?: boolean;
+  homeroomTeacher: string;
 }
 
-const ActivityPrintable: React.FC<PrintProps> = ({ activities, students, scores, teacherNames, grade, semester, academicYear, summaryOnly }) => {
+const ActivityPrintable: React.FC<PrintProps> = ({ activities, students, scores, teacherNames, grade, semester, academicYear, summaryOnly, homeroomTeacher }) => {
   const minRows = 20;
   const emptyCount = Math.max(0, minRows - students.length);
+  // ปรับความสูงแถวตามจำนวนนักเรียน ให้ตารางและช่องลงชื่ออยู่ใน A4 แนวนอนหน้าเดียว
+  const rowMm = Math.min(6, 122 / Math.max(minRows, students.length));
+  const rowPt = Math.min(13, Math.floor(rowMm * 2.3 * 2) / 2);
   const getRow = (key: ActivityKey, sid: string, hours: number): CellVal[] => {
     const existing = scores[key][sid];
     if (existing && existing.length === hours) return existing;
@@ -373,10 +392,13 @@ const ActivityPrintable: React.FC<PrintProps> = ({ activities, students, scores,
         .act-table th, .act-table td { border: 1px solid #000; padding: 1px 3px; }
         .act-table th { background: #eef2ff; text-align: center; }
         .act-table td.num { text-align: center; }
+        .act-table tbody td { height: ${rowMm}mm; padding: 0 3px; font-size: ${rowPt}pt; line-height: 1; white-space: nowrap; }
+        .act-table tbody td span { font-size: ${Math.min(10, rowPt)}pt; }
+        .act-sheet { break-inside: avoid; page-break-inside: avoid; }
       `}</style>
 
       {!summaryOnly && activities.map((def, ai) => (
-        <div key={def.key} className={ai < activities.length ? 'page-break' : ''} style={{ padding: '4mm' }}>
+        <div key={def.key} className={ai < activities.length - 1 ? 'act-sheet page-break' : 'act-sheet'} style={{ padding: '0 4mm' }}>
           <div style={{ textAlign: 'center', marginBottom: '6px' }}>
             <div style={{ fontSize: '18pt', fontWeight: 'bold' }}>แบบสรุปการประเมิน{def.name}</div>
             <div style={{ fontSize: '15pt' }}>
@@ -409,7 +431,7 @@ const ActivityPrintable: React.FC<PrintProps> = ({ activities, students, scores,
                     <td className="num">{idx + 1}</td>
                     <td>{s.titleTh}{s.firstNameTh} {s.lastNameTh}</td>
                     {row.map((v, i) => (
-                      <td key={i} className="num" style={{ fontSize: '10pt' }}>{v === 1 ? 'ผ' : 'มผ'}</td>
+                      <td key={i} className="num"><span>{v === 1 ? 'ผ' : 'มผ'}</span></td>
                     ))}
                     <td className="num">{attended}/{total}</td>
                     <td className="num">{pass ? 'ผ.' : 'มผ.'}</td>
@@ -431,17 +453,17 @@ const ActivityPrintable: React.FC<PrintProps> = ({ activities, students, scores,
             <strong>เกณฑ์:</strong> เข้าร่วมกิจกรรม ≥ 80% ของ {def.hours} ชั่วโมง = ผ่าน (ผ.) / น้อยกว่า = ไม่ผ่าน (มผ.)
           </div>
 
-          <div style={{ marginTop: '20px', display: 'flex', justifyContent: 'flex-end', fontSize: '14pt', pageBreakInside: 'avoid', breakInside: 'avoid' }}>
-            <div style={{ textAlign: 'center', minWidth: '260px', lineHeight: 1.6 }}>
+          <div style={{ marginTop: '10px', display: 'flex', justifyContent: 'flex-end', fontSize: '14pt', pageBreakInside: 'avoid', breakInside: 'avoid' }}>
+            <div style={{ textAlign: 'center', minWidth: '260px', lineHeight: 1.4 }}>
               <div>ลงชื่อ ..................................................... ครูผู้ประเมิน</div>
-              <div>( {teacherNames[def.key] || '.....................................................'} )</div>
+              <div>( {teacherNames[def.key]?.trim() || homeroomTeacher || '.....................................................'} )</div>
             </div>
           </div>
         </div>
       ))}
 
       {summaryOnly && (
-        <div style={{ padding: '4mm' }}>
+        <div className="act-sheet" style={{ padding: '0 4mm' }}>
           <div style={{ textAlign: 'center', marginBottom: '6px' }}>
             <div style={{ fontSize: '18pt', fontWeight: 'bold' }}>สรุปกิจกรรมพัฒนาผู้เรียน</div>
             <div style={{ fontSize: '15pt' }}>
@@ -481,10 +503,10 @@ const ActivityPrintable: React.FC<PrintProps> = ({ activities, students, scores,
               ))}
             </tbody>
           </table>
-          <div style={{ marginTop: '20px', display: 'flex', justifyContent: 'flex-end', fontSize: '14pt', pageBreakInside: 'avoid', breakInside: 'avoid' }}>
-            <div style={{ textAlign: 'center', minWidth: '260px', lineHeight: 1.6 }}>
+          <div style={{ marginTop: '10px', display: 'flex', justifyContent: 'flex-end', fontSize: '14pt', pageBreakInside: 'avoid', breakInside: 'avoid' }}>
+            <div style={{ textAlign: 'center', minWidth: '260px', lineHeight: 1.4 }}>
               <div>ลงชื่อ ..................................................... ครูผู้ประเมิน</div>
-              <div>( ..................................................... )</div>
+              <div>( {homeroomTeacher || '.....................................................'} )</div>
             </div>
           </div>
         </div>
