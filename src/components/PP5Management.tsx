@@ -656,7 +656,7 @@ const PP5ManagementInner: React.FC<{ initialSection?: string }> = ({ initialSect
                     variant="outline"
                     onClick={() => handleMenuClick(category.id, item.id)}
                     className={`
-                      h-auto py-3 px-3 
+                      h-auto min-w-0 whitespace-normal py-3 px-2
                       bg-white/80 hover:bg-white 
                       border-2 ${category.borderColor}
                       ${category.color}
@@ -668,7 +668,7 @@ const PP5ManagementInner: React.FC<{ initialSection?: string }> = ({ initialSect
                     `}
                   >
                     <item.icon className="w-5 h-5" />
-                    <span className="text-center leading-tight">{item.label}</span>
+                    <span className="w-full break-words text-center leading-snug text-balance">{item.label}</span>
                   </Button>
                 ))}
               </div>
