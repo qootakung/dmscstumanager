@@ -163,23 +163,29 @@ const PP5PrintCenter: React.FC<Props> = ({ selectedGrade, selectedSemester, sele
       const addr = (s: Student) =>
         [s.houseNumber && `บ้านเลขที่ ${s.houseNumber}`, s.moo && `หมู่ ${s.moo}`, s.subDistrict, s.district, s.province, s.postalCode]
           .filter(Boolean).join(' ');
-      pages.push(`${header('ข้อมูลพื้นฐานนักเรียน')}
-        <table style="margin-top:8px;font-size:12pt">
-          <thead><tr><th style="width:28px">ที่</th><th style="width:78px">เลขประจำตัว</th><th>ชื่อ - นามสกุล</th>
-            <th style="width:76px">วันเกิด</th><th>ชื่อบิดา</th><th>ชื่อมารดา</th><th>ผู้ปกครอง</th><th style="width:78px">โทรศัพท์</th></tr></thead>
+      // ชื่อกับนามสกุลไม่ถูกตัดกลางคำ ถ้าช่องแคบจะขึ้นบรรทัดใหม่ตรงช่องว่างเท่านั้น
+      const person = (title?: string, first?: string, last?: string) =>
+        [`${title || ''}${first || ''}`, last || ''].filter(Boolean)
+          .map(part => `<span class="nw">${part}</span>`).join(' ');
+      const studentName = (s: Student) => person(s.titleTh, s.firstNameTh, s.lastNameTh);
+      // หน้านี้คอลัมน์เยอะ จึงพิมพ์แนวนอน
+      pages.push(`<div class="info-page">${header('ข้อมูลพื้นฐานนักเรียน')}
+        <table class="info-table">
+          <thead><tr><th>ที่</th><th>เลข<br/>ประจำตัว</th><th>ชื่อ - นามสกุล</th>
+            <th>วันเกิด</th><th>ชื่อบิดา</th><th>ชื่อมารดา</th><th>ผู้ปกครอง</th><th>โทรศัพท์</th></tr></thead>
           <tbody>${students.map((s, i) => `<tr>
-            <td class="num">${i + 1}</td><td class="num">${s.studentId || ''}</td><td>${fullName(s)}</td>
-            <td class="num">${s.birthDate || ''}</td>
-            <td>${`${s.fatherTitle || ''}${s.fatherFirstName || ''} ${s.fatherLastName || ''}`.trim()}</td>
-            <td>${`${s.motherTitle || ''}${s.motherFirstName || ''} ${s.motherLastName || ''}`.trim()}</td>
-            <td>${`${s.guardianTitle || ''}${s.guardianFirstName || ''} ${s.guardianLastName || ''}`.trim()}</td>
-            <td class="num">${s.guardianPhone ? (s.guardianPhone.length === 9 ? `0${s.guardianPhone}` : s.guardianPhone) : ''}</td>
+            <td class="num">${i + 1}</td><td class="num">${s.studentId || ''}</td><td>${studentName(s)}</td>
+            <td class="num nw">${s.birthDate || ''}</td>
+            <td>${person(s.fatherTitle, s.fatherFirstName, s.fatherLastName)}</td>
+            <td>${person(s.motherTitle, s.motherFirstName, s.motherLastName)}</td>
+            <td>${person(s.guardianTitle, s.guardianFirstName, s.guardianLastName)}</td>
+            <td class="num nw">${s.guardianPhone ? (s.guardianPhone.length === 9 ? `0${s.guardianPhone}` : s.guardianPhone) : ''}</td>
           </tr>`).join('')}</tbody>
         </table>
-        <table style="margin-top:8px;font-size:12pt">
-          <thead><tr><th style="width:28px">ที่</th><th style="width:170px">ชื่อ - นามสกุล</th><th>ที่อยู่</th></tr></thead>
-          <tbody>${students.map((s, i) => `<tr><td class="num">${i + 1}</td><td>${fullName(s)}</td><td>${addr(s)}</td></tr>`).join('')}</tbody>
-        </table>`);
+        <table class="info-table">
+          <thead><tr><th style="width:44px">ที่</th><th style="width:260px">ชื่อ - นามสกุล</th><th>ที่อยู่</th></tr></thead>
+          <tbody>${students.map((s, i) => `<tr><td class="num">${i + 1}</td><td>${studentName(s)}</td><td>${addr(s)}</td></tr>`).join('')}</tbody>
+        </table></div>`);
     }
 
     if (selected.includes('ratio')) {
@@ -188,7 +194,7 @@ const PP5PrintCenter: React.FC<Props> = ({ selectedGrade, selectedSemester, sele
         pages.push(`${header('การกำหนดสัดส่วนคะแนน')}<div style="margin-top:10mm;text-align:center;font-size:16pt">ยังไม่ได้บันทึกสัดส่วนคะแนนของชั้นนี้</div>`);
       } else {
         pages.push(`${header('การกำหนดสัดส่วนคะแนน')}
-          <table style="margin-top:8px;font-size:13pt">
+          <table style="margin-top:8px">
             <thead><tr><th style="width:32px">ที่</th><th>กลุ่มสาระการเรียนรู้ / รายวิชา</th>
               <th style="width:90px">ระหว่างปี</th><th style="width:90px">ปลายปี</th><th style="width:70px">รวม</th></tr></thead>
             <tbody>${ratios.map((g: any, i: number) => {
@@ -203,7 +209,7 @@ const PP5PrintCenter: React.FC<Props> = ({ selectedGrade, selectedSemester, sele
           ).join('');
           if (!rows) return;
           pages.push(`${header(`สัดส่วนคะแนน : ${g.groupName || ''}`)}
-            <table style="margin-top:8px;font-size:13pt">
+            <table style="margin-top:8px">
               <thead><tr><th style="width:230px">สาระ</th><th>มาตรฐาน / ผลการเรียนรู้</th><th style="width:90px">คะแนน</th></tr></thead>
               <tbody>${rows}
                 <tr><td colspan="2" style="font-weight:bold">รวมคะแนนระหว่างปี</td><td class="num">${g.midYearTotal || 0}</td></tr>
@@ -220,7 +226,7 @@ const PP5PrintCenter: React.FC<Props> = ({ selectedGrade, selectedSemester, sele
     if (selected.includes('grades')) {
       const results = computeSubjectResults(students, selectedGrade, selectedAcademicYear, selectedSemester);
       pages.push(`${header('สรุปผลการเรียนรายวิชา')}
-        <table style="margin-top:8px;font-size:13pt">
+        <table style="margin-top:8px">
           <thead><tr>
             <th style="width:32px">ที่</th><th style="min-width:150px">ชื่อ - นามสกุล</th>
             ${results.map(r => `<th style="width:36px"><div class="rot">${r.def.shortName}</div></th>`).join('')}
@@ -280,13 +286,13 @@ const PP5PrintCenter: React.FC<Props> = ({ selectedGrade, selectedSemester, sele
       });
 
       if (selected.includes('chart')) {
-        const w = 700, h = 330, base = h - 60, barW = w / (stats.length * 1.6);
+        const w = 700, h = 440, base = h - 140, barW = (w - 140) / (stats.length * 1.6);
         const bars = stats.map((st, i) => {
           const x = 40 + i * (barW * 1.6);
           const bh = (st.mean / 100) * (base - 20);
           return `<rect x="${x}" y="${base - bh}" width="${barW}" height="${bh}" fill="#3b5ba5"/>
-            <text x="${x + barW / 2}" y="${base - bh - 5}" font-size="12" text-anchor="middle">${st.mean.toFixed(1)}</text>
-            <text x="${x + barW / 2}" y="${base + 14}" font-size="11" text-anchor="middle" transform="rotate(35 ${x + barW / 2} ${base + 14})">${st.name}</text>`;
+            <text x="${x + barW / 2}" y="${base - bh - 5}" font-size="15" text-anchor="middle">${st.mean.toFixed(1)}</text>
+            <text x="${x + barW / 2}" y="${base + 18}" font-size="17" text-anchor="start" transform="rotate(45 ${x + barW / 2} ${base + 18})">${st.name}</text>`;
         }).join('');
         pages.push(`${header('กราฟสรุปผลสัมฤทธิ์ทางการเรียน')}
           <div style="text-align:center;margin-top:8px">
@@ -295,12 +301,12 @@ const PP5PrintCenter: React.FC<Props> = ({ selectedGrade, selectedSemester, sele
               <line x1="38" y1="${base}" x2="${w - 10}" y2="${base}" stroke="#333"/>
               ${[0, 20, 40, 60, 80, 100].map(v => {
                 const y = base - (v / 100) * (base - 20);
-                return `<line x1="38" y1="${y}" x2="${w - 10}" y2="${y}" stroke="#ddd"/><text x="32" y="${y + 4}" font-size="11" text-anchor="end">${v}</text>`;
+                return `<line x1="38" y1="${y}" x2="${w - 10}" y2="${y}" stroke="#ddd"/><text x="32" y="${y + 4}" font-size="15" text-anchor="end">${v}</text>`;
               }).join('')}
               ${bars}
             </svg>
           </div>
-          <div style="text-align:center;font-size:14pt">คะแนนเฉลี่ยร้อยละ จำแนกตามรายวิชา (จำนวนนักเรียน ${students.length} คน)</div>`);
+          <div style="text-align:center;font-size:16pt">คะแนนเฉลี่ยร้อยละ จำแนกตามรายวิชา (จำนวนนักเรียน ${students.length} คน)</div>`);
       }
 
       if (selected.includes('analysis')) {
@@ -309,7 +315,7 @@ const PP5PrintCenter: React.FC<Props> = ({ selectedGrade, selectedSemester, sele
             : cv <= 20 ? 'ผลการเรียนค่อนข้างสม่ำเสมอ ควรพัฒนากลุ่มที่ยังอ่อน'
             : 'ผลการเรียนกระจายมาก ควรจัดสอนซ่อมเสริมเป็นรายบุคคล';
         pages.push(`${header('การวิเคราะห์ผลสัมฤทธิ์ทางการเรียน 8 กลุ่มสาระการเรียนรู้')}
-          <table style="margin-top:8px;font-size:14pt">
+          <table style="margin-top:8px">
             <thead><tr><th style="width:32px">ที่</th><th>รายวิชา</th><th style="width:52px">จำนวน<br/>(คน)</th>
               <th style="width:62px">ค่าเฉลี่ย</th><th style="width:58px">S.D.</th><th style="width:66px">C.V.(%)</th><th>ข้อเสนอแนะ</th></tr></thead>
             <tbody>${stats.map((st, i) => `<tr><td class="num">${i + 1}</td><td>${st.full}</td><td class="num">${st.n}</td>
@@ -398,7 +404,7 @@ const PP5PrintCenter: React.FC<Props> = ({ selectedGrade, selectedSemester, sele
                 <td class="num">${h === null ? '' : h}</td><td class="num">${pct}</td><td class="num">${actSymbol(actResult(a.key, sid, a.hours))}</td></tr>`;
             }).join('')}</tbody>
           </table>
-          <div style="margin-top:6px;font-size:14pt">เกณฑ์การประเมิน : มีเวลาเข้าร่วมกิจกรรมไม่น้อยกว่าร้อยละ 80 และผ่านจุดประสงค์สำคัญของกิจกรรม</div>
+          <div style="margin-top:6px;font-size:16pt">เกณฑ์การประเมิน : มีเวลาเข้าร่วมกิจกรรมไม่น้อยกว่าร้อยละ 80 และผ่านจุดประสงค์สำคัญของกิจกรรม</div>
           <div style="display:flex;justify-content:space-around;margin-top:14mm">
             <div style="text-align:center;line-height:1.6">ลงชื่อ .....................................................<br/>( ${activityData?.teacherNames?.[a.key] || info?.homeTeacher1 || '.........................................'} )<br/>ครูผู้สอนกิจกรรม</div>
             <div style="text-align:center;line-height:1.6">ลงชื่อ .....................................................<br/>( ${info?.administratorName || '.........................................'} )<br/>ผู้อำนวยการโรงเรียน</div>
@@ -490,7 +496,7 @@ const PP5PrintCenter: React.FC<Props> = ({ selectedGrade, selectedSemester, sele
         if (selected.includes('individualEval')) {
           pages.push(`${header('รายงานผลการประเมินรายบุคคล')}
             <div style="margin:6px 0;font-size:16pt">ชื่อนักเรียน : ${fullName(s)} &nbsp;&nbsp; เลขประจำตัว : ${s.studentId || '-'}</div>
-            <table>
+            <table class="compact">
               <thead><tr><th>การประเมินการอ่าน คิดวิเคราะห์ และเขียน</th><th style="width:120px">คะแนน</th><th style="width:130px">ผลการประเมิน</th></tr></thead>
               <tbody>${READING_ITEMS.map((t, i) => {
                 const v = Number(readRow[i] || 0);
@@ -498,7 +504,7 @@ const PP5PrintCenter: React.FC<Props> = ({ selectedGrade, selectedSemester, sele
               }).join('')}
               <tr><td style="font-weight:bold">สรุปผลการประเมินการอ่าน คิดวิเคราะห์ และเขียน</td><td class="num">${readSum || ''}</td><td class="num">${readSum ? readingLevel(readSum) : ''}</td></tr></tbody>
             </table>
-            <table style="margin-top:6px">
+            <table class="compact" style="margin-top:6px">
               <thead><tr><th>การประเมินคุณลักษณะอันพึงประสงค์</th><th style="width:120px">คะแนน</th><th style="width:130px">ผลการประเมิน</th></tr></thead>
               <tbody>${TRAITS.map((t, i) => {
                 const v = Number(traitRow[i] || 0);
@@ -506,7 +512,7 @@ const PP5PrintCenter: React.FC<Props> = ({ selectedGrade, selectedSemester, sele
               }).join('')}
               <tr><td style="font-weight:bold">สรุปผลการประเมินคุณลักษณะอันพึงประสงค์</td><td class="num">${traitSum || ''}</td><td class="num">${traitSum ? traitLevel(traitSum) : ''}</td></tr></tbody>
             </table>
-            <table style="margin-top:6px">
+            <table class="compact" style="margin-top:6px">
               <thead><tr><th>การประเมินกิจกรรมพัฒนาผู้เรียน</th><th style="width:120px">เวลาเรียน</th><th style="width:130px">ผลการประเมิน</th></tr></thead>
               <tbody>${ACTIVITY_DEFS.map((a, i) => `<tr><td>${a.name}</td><td class="num">${a.hours} ชม.</td><td class="num">${actSymbol(actRes[i])}</td></tr>`).join('')}
               <tr><td style="font-weight:bold">สรุปผลการประเมินกิจกรรมพัฒนาผู้เรียน</td><td class="num">&nbsp;</td><td class="num">${actSummary}</td></tr></tbody>
@@ -522,8 +528,18 @@ const PP5PrintCenter: React.FC<Props> = ({ selectedGrade, selectedSemester, sele
 
   const handlePrint = () => {
     if (selected.length === 0) { toast.error('กรุณาเลือกอย่างน้อย 1 ส่วน'); return; }
-    const css = `.rot { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; height: 110px; font-size: 11pt; }`;
-    if (!openPrintWindow(`ปพ.5 ${selectedGrade} ปีการศึกษา ${selectedAcademicYear}`, buildHtml(), 'portrait', css)) {
+    const css = `.rot { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; height: 155px; font-size: 15pt; line-height: 1; margin: 0 auto; }
+      table { line-height: 1.15; }
+      th, td { height: 7mm; }
+      .compact th, .compact td { height: auto; padding: 0 5px; line-height: 1.1; }
+      @page info-landscape { size: A4 landscape; margin: 10mm; }
+      .info-page { page: info-landscape; }
+      .info-table { margin-top: 8px; font-size: 16pt; line-height: 1.15; }
+      .info-table th, .info-table td { padding: 1px 6px; height: 7mm; }
+      .nw { white-space: nowrap; }`;
+    // ถ้าเลือกพิมพ์หน้านี้หน้าเดียว ตั้งกระดาษทั้งเอกสารเป็นแนวนอนด้วย
+    const orientation = selected.length === 1 && selected[0] === 'basicInfo' ? 'landscape' : 'portrait';
+    if (!openPrintWindow(`ปพ.5 ${selectedGrade} ปีการศึกษา ${selectedAcademicYear}`, buildHtml(), orientation, css)) {
       toast.error('กรุณาอนุญาต pop-ups เพื่อพิมพ์');
     }
   };
