@@ -9,6 +9,7 @@ import { getStudents } from '@/utils/studentStorage';
 import type { Student } from '@/types/student';
 import { createRoot } from 'react-dom/client';
 import { toast } from 'sonner';
+import { getHomeroomTeacher } from '@/utils/homeroomTeacher';
 
 const primaryGrades = ['ป.1', 'ป.2', 'ป.3', 'ป.4', 'ป.5', 'ป.6'];
 
@@ -120,6 +121,8 @@ const ReadingAnalysisAssessment: React.FC<Props> = ({
     return s;
   }, [rows]);
 
+  const homeroomTeacher = getHomeroomTeacher(currentGrade, selectedAcademicYear, selectedSemester);
+
   const handlePrint = () => {
     handleSave();
     const win = window.open('', '', 'height=900,width=1200');
@@ -136,7 +139,7 @@ const ReadingAnalysisAssessment: React.FC<Props> = ({
         grade={currentGrade}
         semester={selectedSemester}
         academicYear={selectedAcademicYear}
-        teacherName={teacherName}
+        teacherName={teacherName.trim() || homeroomTeacher}
         summary={summary}
       />
     );
@@ -178,7 +181,7 @@ const ReadingAnalysisAssessment: React.FC<Props> = ({
             </div>
             <div className="flex items-center gap-2 flex-1 min-w-[240px]">
               <Label className="whitespace-nowrap">ครูผู้ประเมิน:</Label>
-              <Input value={teacherName} onChange={e => setTeacherName(e.target.value)} placeholder="ชื่อครูผู้ประเมิน" />
+              <Input value={teacherName} onChange={e => setTeacherName(e.target.value)} placeholder={homeroomTeacher || 'ชื่อครูผู้ประเมิน'} />
             </div>
             <div className="flex items-center gap-2">
               <Label className="text-sm text-muted-foreground">เติมค่าให้ทุกคน:</Label>
@@ -282,9 +285,12 @@ const ReadingAnalysisPrintable: React.FC<PrintableProps> = ({ rows, grade, semes
   const totalStudents = rows.length;
   const minRows = 25;
   const emptyCount = Math.max(0, minRows - totalStudents);
+  // ปรับความสูงแถวตามจำนวนนักเรียน ให้ตารางและช่องลงชื่ออยู่ใน A4 หน้าเดียว
+  const rowMm = Math.min(7.2, 145 / Math.max(minRows, totalStudents));
+  const rowPt = Math.min(16, Math.floor(rowMm * 2.6 * 2) / 2);
 
   return (
-    <div style={{ fontFamily: "'TH SarabunPSK', 'TH Sarabun', 'Sarabun', sans-serif", padding: '6mm' }}>
+    <div style={{ fontFamily: "'TH SarabunPSK', 'TH Sarabun', 'Sarabun', sans-serif", padding: '0 3mm', breakInside: 'avoid', pageBreakInside: 'avoid' }}>
       <style>{`
         @page { size: A4 portrait; margin: 8mm; }
         @media print {
@@ -297,7 +303,8 @@ const ReadingAnalysisPrintable: React.FC<PrintableProps> = ({ rows, grade, semes
         .pp5-ra-table th, .pp5-ra-table td { border: 1px solid #000; padding: 2px 4px; }
         .pp5-ra-table th { background-color: #fdf2fb; text-align: center; vertical-align: middle; }
         .pp5-ra-table td.num { text-align: center; }
-        .rot { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; padding: 4px 2px; font-size: 12pt; height: 130px; }
+        .pp5-ra-table tbody td { height: ${rowMm}mm; padding: 0 4px; font-size: ${rowPt}pt; line-height: 1; white-space: nowrap; }
+        .rot { writing-mode: vertical-rl; transform: rotate(180deg); white-space: normal; padding: 4px 2px; font-size: 12pt; line-height: 1; height: 50mm; margin: 0 auto; }
       `}</style>
 
       <div style={{ textAlign: 'center', marginBottom: '6px' }}>
@@ -356,8 +363,8 @@ const ReadingAnalysisPrintable: React.FC<PrintableProps> = ({ rows, grade, semes
         </div>
       </div>
 
-      <div style={{ marginTop: '30px', display: 'flex', justifyContent: 'flex-end', fontSize: '14pt' }}>
-        <div style={{ textAlign: 'center', minWidth: '260px', lineHeight: 1.6 }}>
+      <div style={{ marginTop: '10px', display: 'flex', justifyContent: 'flex-end', fontSize: '16pt' }}>
+        <div style={{ textAlign: 'center', minWidth: '260px', lineHeight: 1.35 }}>
           <div>ลงชื่อ .................................................. ผู้ประเมิน</div>
           <div>({teacherName || '.......................................'})</div>
           <div>ครูประจำชั้น {grade}</div>

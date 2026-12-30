@@ -11,18 +11,7 @@ import type { Student } from '@/types/student';
 import { createRoot } from 'react-dom/client';
 import { toast } from 'sonner';
 import { ACTIVITY_DEFS, ACTIVITY_PASS_THRESHOLD, activityStorageKey } from '@/utils/pp5Activities';
-import { getBasicInfo } from '@/utils/pp5GradeCalc';
-
-/** ครูประจำชั้นคนที่ 1 จากข้อมูลพื้นฐาน ปพ.5 (ถ้าไม่มีใช้จากหน้าปก) */
-const getHomeroomTeacher = (grade: string, academicYear: string, semester: string): string => {
-  const fromBasic = getBasicInfo(grade, academicYear, semester)?.homeTeacher1;
-  if (fromBasic) return fromBasic;
-  try {
-    return JSON.parse(localStorage.getItem(`pp5-cover-${grade}-${academicYear}-${semester}`) || '{}')?.teacher1 || '';
-  } catch {
-    return '';
-  }
-};
+import { getHomeroomTeacher } from '@/utils/homeroomTeacher';
 
 const primaryGrades = ['ป.1', 'ป.2', 'ป.3', 'ป.4', 'ป.5', 'ป.6'];
 
@@ -364,8 +353,8 @@ const ActivityPrintable: React.FC<PrintProps> = ({ activities, students, scores,
   const minRows = 20;
   const emptyCount = Math.max(0, minRows - students.length);
   // ปรับความสูงแถวตามจำนวนนักเรียน ให้ตารางและช่องลงชื่ออยู่ใน A4 แนวนอนหน้าเดียว
-  const rowMm = Math.min(6, 122 / Math.max(minRows, students.length));
-  const rowPt = Math.min(13, Math.floor(rowMm * 2.3 * 2) / 2);
+  const rowMm = Math.min(6.2, 122 / Math.max(minRows, students.length));
+  const rowPt = Math.min(15, Math.floor(rowMm * 2.6 * 2) / 2);
   const getRow = (key: ActivityKey, sid: string, hours: number): CellVal[] => {
     const existing = scores[key][sid];
     if (existing && existing.length === hours) return existing;
@@ -392,8 +381,8 @@ const ActivityPrintable: React.FC<PrintProps> = ({ activities, students, scores,
         .act-table th, .act-table td { border: 1px solid #000; padding: 1px 3px; }
         .act-table th { background: #eef2ff; text-align: center; }
         .act-table td.num { text-align: center; }
-        .act-table tbody td { height: ${rowMm}mm; padding: 0 3px; font-size: ${rowPt}pt; line-height: 1; white-space: nowrap; }
-        .act-table tbody td span { font-size: ${Math.min(10, rowPt)}pt; }
+        .act-table tbody td { height: ${rowMm}mm; padding: 0 2px; font-size: ${rowPt}pt; line-height: 1; white-space: nowrap; }
+        .act-table tbody td span { font-size: ${Math.min(12.5, rowPt)}pt; font-weight: bold; }
         .act-sheet { break-inside: avoid; page-break-inside: avoid; }
       `}</style>
 
@@ -417,7 +406,7 @@ const ActivityPrintable: React.FC<PrintProps> = ({ activities, students, scores,
               </tr>
               <tr>
                 {Array.from({ length: def.hours }).map((_, i) => (
-                  <th key={i} style={{ width: '18px', fontSize: '10pt' }}>{i + 1}</th>
+                  <th key={i} style={{ width: '18px', fontSize: '11pt', padding: 0 }}>{i + 1}</th>
                 ))}
               </tr>
             </thead>
