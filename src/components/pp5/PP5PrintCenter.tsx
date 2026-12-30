@@ -104,6 +104,22 @@ const PP5PrintCenter: React.FC<Props> = ({ selectedGrade, selectedSemester, sele
   const buildHtml = (): string => {
     const pages: string[] = [];
 
+    // ถ้าเนื้อหาแต่ละเรื่องไม่เกินครึ่ง A4 จะพิมพ์ 2 เรื่องต่อหน้า ถ้าเกินจะแยกเรื่องละหน้า
+    const HALF_MM = 132;
+    const ROW_MM = 6.2;
+    const pushSheets = (blocks: string[], fixedMm: number) => {
+      const count = students.length;
+      const pair = fixedMm + count * ROW_MM <= HALF_MM;
+      // ชั้นที่นักเรียนมาก บีบแถวลงเล็กน้อยให้ยังอยู่ในหน้าเดียว
+      const rowMm = pair ? ROW_MM : Math.min(7, Math.max(5.7, (262 - fixedMm) / Math.max(count, 1)));
+      const size = pair ? 2 : 1;
+      for (let i = 0; i < blocks.length; i += size) {
+        const halves = blocks.slice(i, i + size).map(b => `<div class="part">${b}</div>`);
+        // ช่องลงชื่อของแต่ละเรื่องอยู่ท้ายพื้นที่ของเรื่องนั้น เรื่องสุดท้ายจึงอยู่ล่างสุดของ A4
+        pages.push(`<div class="sheet" style="--row:${rowMm.toFixed(2)}mm">${halves.join('')}</div>`);
+      }
+    };
+
     if (selected.includes('cover')) {
       const cover = readJSON(`pp5-cover-${selectedGrade}-${selectedAcademicYear}-${selectedSemester}`);
       pages.push(`
@@ -263,8 +279,8 @@ const PP5PrintCenter: React.FC<Props> = ({ selectedGrade, selectedSemester, sele
           <div style="text-align:center;line-height:1">ลงชื่อ .....................................................<br/>( ${info?.homeTeacher1 || '.........................................'} )<br/>ครูผู้สอน</div>
           <div style="text-align:center;line-height:1">ลงชื่อ .....................................................<br/>( ${info?.administratorName || '.........................................'} )<br/>ผู้อำนวยการโรงเรียน</div>
         </div>`);
-      results.forEach(r => {
-        pages.push(`${header(`ผลการเรียนรายวิชาเพิ่มเติม : ${r.def.name}`)}
+      const lists = results.map(r => {
+        return `${header(`ผลการเรียนรายวิชาเพิ่มเติม : ${r.def.name}`)}
           <table style="margin-top:8px">
             <thead><tr><th style="width:36px">ที่</th><th style="width:90px">เลขประจำตัว</th><th>ชื่อ - นามสกุล</th>
               <th style="width:80px">คะแนน<br/>(100)</th><th style="width:80px">ระดับ<br/>ผลการเรียน</th></tr></thead>
@@ -273,8 +289,9 @@ const PP5PrintCenter: React.FC<Props> = ({ selectedGrade, selectedSemester, sele
               return `<tr><td class="num">${i + 1}</td><td class="num">${s.studentId || ''}</td><td>${fullName(s)}</td>
                 <td class="num">${res.hasData ? Math.round(res.score100) : ''}</td><td class="num">${res.hasData ? res.grade.toFixed(1) : ''}</td></tr>`;
             }).join('')}</tbody>
-          </table>`);
+          </table>`;
       });
+      pushSheets(lists, 34);
     }
 
     if (selected.includes('chart') || selected.includes('analysis')) {
@@ -330,9 +347,10 @@ const PP5PrintCenter: React.FC<Props> = ({ selectedGrade, selectedSemester, sele
 
 
 
+    const summaryBlocks: string[] = [];
     if (selected.includes('traits')) {
       const d = readJSON(`pp5-desirable-traits-${selectedGrade}-${selectedAcademicYear}-${selectedSemester}`);
-      pages.push(`${header('สรุปผลการประเมินคุณลักษณะอันพึงประสงค์')}
+      summaryBlocks.push(`${header('สรุปผลการประเมินคุณลักษณะอันพึงประสงค์')}
         <table style="margin-top:8px">
           <thead><tr><th style="width:36px">ที่</th><th>ชื่อ - นามสกุล</th><th style="width:70px">รวม</th><th style="width:100px">สรุปผล</th></tr></thead>
           <tbody>${students.map((s, i) => {
@@ -345,7 +363,7 @@ const PP5PrintCenter: React.FC<Props> = ({ selectedGrade, selectedSemester, sele
 
     if (selected.includes('reading')) {
       const d = readJSON(`pp5-reading-analysis-${selectedGrade}-${selectedAcademicYear}-${selectedSemester}`);
-      pages.push(`${header('สรุปผลการประเมินการอ่าน คิดวิเคราะห์ และเขียน')}
+      summaryBlocks.push(`${header('สรุปผลการประเมินการอ่าน คิดวิเคราะห์ และเขียน')}
         <table style="margin-top:8px">
           <thead><tr><th style="width:36px">ที่</th><th>ชื่อ - นามสกุล</th><th style="width:70px">รวม</th><th style="width:100px">สรุปผล</th></tr></thead>
           <tbody>${students.map((s, i) => {
@@ -355,6 +373,8 @@ const PP5PrintCenter: React.FC<Props> = ({ selectedGrade, selectedSemester, sele
           }).join('')}</tbody>
         </table>`);
     }
+
+    pushSheets(summaryBlocks, 30);
 
     const activityData = readJSON(`pp5-student-activity-${selectedGrade}-${selectedAcademicYear}-${selectedSemester}`);
     const actResult = (key: string, sid: string, hours: number): boolean | null => {
@@ -394,8 +414,8 @@ const PP5PrintCenter: React.FC<Props> = ({ selectedGrade, selectedSemester, sele
     }
 
     if (selected.includes('activityForms')) {
-      ACTIVITY_DEFS.forEach(a => {
-        pages.push(`${header(`แบบประเมิน${a.name}`)}
+      const forms = ACTIVITY_DEFS.map(a => {
+        return `${header(`แบบประเมิน${a.name}`)}
           <table style="margin-top:8px">
             <thead><tr><th style="width:36px">ที่</th><th style="width:90px">เลขประจำตัว</th><th>ชื่อ - นามสกุล</th>
               <th style="width:90px">เวลาเรียน<br/>(${a.hours} ชม.)</th><th style="width:70px">ร้อยละ</th><th style="width:80px">ผลการประเมิน</th></tr></thead>
@@ -408,11 +428,12 @@ const PP5PrintCenter: React.FC<Props> = ({ selectedGrade, selectedSemester, sele
             }).join('')}</tbody>
           </table>
           <div style="margin-top:6px;font-size:16pt">เกณฑ์การประเมิน : มีเวลาเข้าร่วมกิจกรรมไม่น้อยกว่าร้อยละ 80 และผ่านจุดประสงค์สำคัญของกิจกรรม</div>
-          <div style="display:flex;justify-content:space-around;margin-top:14mm">
+          <div class="sign-bottom">
             <div style="text-align:center;line-height:1">ลงชื่อ .....................................................<br/>( ${activityData?.teacherNames?.[a.key] || info?.homeTeacher1 || '.........................................'} )<br/>ครูผู้สอนกิจกรรม</div>
             <div style="text-align:center;line-height:1">ลงชื่อ .....................................................<br/>( ${info?.administratorName || '.........................................'} )<br/>ผู้อำนวยการโรงเรียน</div>
-          </div>`);
+          </div>`;
       });
+      pushSheets(forms, 60);
     }
 
 
@@ -538,6 +559,11 @@ const PP5PrintCenter: React.FC<Props> = ({ selectedGrade, selectedSemester, sele
       @page info-landscape { size: A4 landscape; margin: 10mm; }
       .info-page { page: info-landscape; }
       .ratio-table { break-inside: avoid; page-break-inside: avoid; }
+      .sheet { min-height: 264mm; display: flex; flex-direction: column; }
+      .part { flex: 1 1 0; display: flex; flex-direction: column; }
+      .part + .part { padding-top: 4mm; }
+      .sheet th, .sheet td { padding: 0 5px; height: var(--row); }
+      .sign-bottom { display: flex; justify-content: space-around; margin-top: auto; padding-top: 7mm; }
       .info-table { margin-top: 8px; font-size: 16pt; }
       .info-table th, .info-table td { padding: 1px 6px; height: 7mm; }
       .nw { white-space: nowrap; }`;
