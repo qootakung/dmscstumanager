@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { formatThaiDate } from './ThaiDatePicker';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, Check, Printer } from 'lucide-react';
@@ -166,6 +167,11 @@ const PP5PrintCenter: React.FC<Props> = ({ selectedGrade, selectedSemester, sele
         ${frow(field('ย้ายระหว่างปีการศึกษา'), '<span class="fl">คน</span>')}
         ${frow(field('สรุปจำนวนนักเรียนเมื่อสิ้นปีการศึกษา'), '<span class="fl">คน</span>')}
       </div>`;
+    // วันที่อนุมัติจากหน้า "ข้อมูลทั่วไป" ถ้ายังไม่กรอกจะเว้นจุดไว้ให้เขียนเอง
+    const [ay, am, ad] = formatThaiDate(info?.approvalDate).split(' ');
+    const approvalDateText = ay
+      ? `วันที่ ${ay} เดือน ${am} พ.ศ. ${ad}`
+      : 'วันที่ ........ เดือน ................... พ.ศ. ..........';
     const signLine = (role: string, name = '') => `
       <div class="sg"><div>ลงชื่อ.............................................${role}</div><div>( ${name || DOTS} )</div></div>`;
     const signHome = () => (homeTeachers.length < 2
@@ -189,7 +195,7 @@ const PP5PrintCenter: React.FC<Props> = ({ selectedGrade, selectedSemester, sele
         ${signLine('หัวหน้าฝ่ายวิชาการ', info?.academicHead)}
         <div class="choice"><span class="box"></span>อนุมัติ<span class="box" style="margin-left:12mm"></span>ไม่อนุมัติ</div>
         ${signLine('ผู้อนุมัติผลการเรียน', director)}
-        <div class="sg sg-date"><div>ผู้อำนวยการโรงเรียน${schoolName}</div><div>วันที่ ........ เดือน ................... พ.ศ. ..........</div></div>
+        <div class="sg sg-date"><div>ผู้อำนวยการโรงเรียน${schoolName}</div><div>${approvalDateText}</div></div>
       </div>`;
     const percent = (n: number, total: number) => (total ? ((n / total) * 100).toFixed(2) : '0.00');
 
@@ -215,7 +221,7 @@ const PP5PrintCenter: React.FC<Props> = ({ selectedGrade, selectedSemester, sele
           ${signLine('ฝ่ายวัดผลประเมินผล', assessor)}
           ${signLine('หัวหน้าฝ่ายวิชาการ', info?.academicHead)}
           ${signLine('ผู้อนุมัติผลการเรียน', director)}
-          <div class="sg sg-date"><div>ผู้อำนวยการโรงเรียน${schoolName}</div><div>วันที่ ........ เดือน ................... พ.ศ. ..........</div></div>
+          <div class="sg sg-date"><div>ผู้อำนวยการโรงเรียน${schoolName}</div><div>${approvalDateText}</div></div>
         </div></div>`);
     }
 
