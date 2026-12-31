@@ -4,10 +4,13 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ArrowLeft, Printer } from 'lucide-react';
 import { getIndicatorsForGrade, countIndicatorsForGrade, allSubjectGroups } from '@/data/curriculumIndicators';
+import { PP5_SUBJECTS } from '@/utils/pp5GradeCalc';
 
 interface CurriculumIndicatorsProps {
   gradeLevel: string; // e.g., 'ป.1'
   onBack: () => void;
+  /** พิมพ์/แสดงเฉพาะวิชานี้ (ใช้จากหน้าสั่งพิมพ์ ปพ.5) ไม่ระบุ = ทุกวิชา */
+  subjectMenuId?: string;
 }
 
 // แบ่งคำไทยด้วยพจนานุกรมของเบราว์เซอร์ แล้วแทรกช่องว่างกว้างศูนย์ระหว่างคำ
@@ -28,11 +31,15 @@ const thaiWords = (text: string): React.ReactNode => {
   ));
 };
 
-const CurriculumIndicators: React.FC<CurriculumIndicatorsProps> = ({ gradeLevel, onBack }) => {
+const CurriculumIndicators: React.FC<CurriculumIndicatorsProps> = ({ gradeLevel, onBack, subjectMenuId }) => {
   const printRef = useRef<HTMLDivElement>(null);
 
-  const indicatorData = getIndicatorsForGrade(gradeLevel);
-  const totalCount = countIndicatorsForGrade(gradeLevel);
+  const only = PP5_SUBJECTS.find(x => x.menuId === subjectMenuId);
+  const indicatorData = getIndicatorsForGrade(gradeLevel)
+    .filter(item => !only || (item.group.id === only.groupId && (!only.strandFilter || only.strandFilter(item.subject.strand))));
+  const totalCount = only
+    ? indicatorData.reduce((sum, item) => sum + item.indicators.length, 0)
+    : countIndicatorsForGrade(gradeLevel);
 
   const handlePrint = () => {
     const printWindow = window.open('', '', 'height=900,width=700');
@@ -149,7 +156,7 @@ const CurriculumIndicators: React.FC<CurriculumIndicatorsProps> = ({ gradeLevel,
       {/* Hidden print content */}
       <div className="hidden">
         <div ref={printRef}>
-          <h1>ตัวชี้วัดชั้นปี ชั้นประถมศึกษาปีที่ {gradeLevel.replace('ป.', '')}</h1>
+          <h1>ตัวชี้วัดชั้นปี {only ? only.name : ''} ชั้นประถมศึกษาปีที่ {gradeLevel.replace('ป.', '')}</h1>
           <p className="summary">
             ตามหลักสูตรแกนกลางการศึกษาขั้นพื้นฐาน พุทธศักราช 2551 (ฉบับปรับปรุง พ.ศ. 2560)<br/>
             โรงเรียนบ้านดอนมูล | รวมทั้งหมด {totalCount} ตัวชี้วัด

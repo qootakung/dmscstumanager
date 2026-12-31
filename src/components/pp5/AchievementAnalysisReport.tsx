@@ -13,6 +13,8 @@ interface AchievementAnalysisReportProps {
   selectedSemester: string;
   selectedAcademicYear: string;
   onBack: () => void;
+  /** แสดง/พิมพ์เฉพาะวิชานี้ ไม่ระบุ = ทุกวิชา */
+  onlyMenuId?: string;
 }
 
 const SUBJECT_CONFIG: {
@@ -71,7 +73,7 @@ const calculateCV = (scores: number[]): number => {
 };
 
 const AchievementAnalysisReport: React.FC<AchievementAnalysisReportProps> = ({
-  selectedGrade, selectedSemester, selectedAcademicYear, onBack
+  selectedGrade, selectedSemester, selectedAcademicYear, onBack, onlyMenuId
 }) => {
   const [students, setStudents] = useState<Student[]>([]);
   const [loading, setLoading] = useState(true);
@@ -98,7 +100,7 @@ const AchievementAnalysisReport: React.FC<AchievementAnalysisReportProps> = ({
     let ratioData: any[] = [];
     if (savedRatios) { try { ratioData = migrateRatioGroups(JSON.parse(savedRatios)); } catch {} }
 
-    return SUBJECT_CONFIG.map(subject => {
+    return SUBJECT_CONFIG.filter(x => !onlyMenuId || x.menuId === onlyMenuId).map(subject => {
       if (!subject.groupId) return null;
 
       const scoreKey = getScoreStorageKey(subject.menuId, gradeKey, selectedAcademicYear, selectedSemester);
@@ -232,7 +234,7 @@ const AchievementAnalysisReport: React.FC<AchievementAnalysisReportProps> = ({
         lowestStrand,
       } as SubjectAnalysis;
     }).filter(Boolean) as SubjectAnalysis[];
-  }, [students, gradeKey, selectedAcademicYear, selectedSemester]);
+  }, [students, gradeKey, selectedAcademicYear, selectedSemester, onlyMenuId]);
 
   const handlePrint = () => {
     const pw = window.open('', '', 'height=900,width=700');
@@ -403,7 +405,7 @@ const AchievementAnalysisReport: React.FC<AchievementAnalysisReportProps> = ({
           {selectedGrade} ปีการศึกษา {selectedAcademicYear}
         </span>
         <Button onClick={handlePrint} className="ml-auto" size="sm">
-          <Printer className="w-4 h-4 mr-1" /> พิมพ์ A4 ทุกวิชา
+          <Printer className="w-4 h-4 mr-1" /> {onlyMenuId ? 'พิมพ์ A4' : 'พิมพ์ A4 ทุกวิชา'}
         </Button>
       </div>
 

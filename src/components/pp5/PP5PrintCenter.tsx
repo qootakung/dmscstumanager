@@ -1,12 +1,19 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
-import { ArrowLeft, Printer } from 'lucide-react';
+import { ArrowLeft, Check, Printer } from 'lucide-react';
+import PP5Attendance from './PP5Attendance';
+import PP5AttendanceHoursSummary from './PP5AttendanceHoursSummary';
+import CurriculumIndicators from './CurriculumIndicators';
+import IndicatorScoreEntry from './IndicatorScoreEntry';
+import ElectiveScoreEntry from './ElectiveScoreEntry';
+import StandardReport from './StandardReport';
+import AchievementAnalysisReport from './AchievementAnalysisReport';
+import { getDefaultSubjectsForGrade, type SubjectInfo } from './types';
 import { getStudents } from '@/utils/studentStorage';
 import type { Student } from '@/types/student';
 import {
-  computeSubjectResults, sortStudents, fullName, getBasicInfo,
+  computeSubjectResults, sortStudents, fullName, getBasicInfo, PP5_SUBJECTS,
 } from '@/utils/pp5GradeCalc';
 import { openPrintWindow } from '@/utils/pp5Print';
 import { readSubjectHeads } from './BasicInfoEntry';
@@ -19,27 +26,10 @@ interface Props {
   onBack: () => void;
 }
 
-const SECTIONS = [
-  { id: 'cover', label: 'หน้าปก ปพ.5' },
-  { id: 'front', label: 'ปกสรุปผลการประเมินประจำชั้น' },
-  { id: 'subjectCover', label: 'ปกอนุมัติผลการเรียนรายวิชา (ทุกวิชา)' },
-  { id: 'evalCover', label: 'ปกอนุมัติคุณลักษณะฯ / อ่าน คิดวิเคราะห์ และเขียน' },
-  { id: 'students', label: 'รายชื่อนักเรียน' },
-  { id: 'basicInfo', label: 'ข้อมูลพื้นฐานนักเรียน (ผู้ปกครอง / ที่อยู่)' },
-  { id: 'ratio', label: 'การกำหนดสัดส่วนคะแนน' },
-  { id: 'grades', label: 'สรุปผลการเรียนรายวิชา (ระดับผลการเรียน)' },
-  { id: 'elective', label: 'คะแนนรายวิชาเพิ่มเติม' },
-  { id: 'chart', label: 'กราฟสรุปผลสัมฤทธิ์ทางการเรียน' },
-  { id: 'analysis', label: 'วิเคราะห์ผลสัมฤทธิ์ 8 กลุ่มสาระการเรียนรู้' },
-  { id: 'traits', label: 'สรุปคุณลักษณะอันพึงประสงค์' },
-  { id: 'reading', label: 'สรุปการอ่าน คิดวิเคราะห์ และเขียน' },
-  { id: 'activityCover', label: 'ปกเสนออนุมัติกิจกรรมพัฒนาผู้เรียน' },
-  { id: 'activityForms', label: 'แบบประเมินกิจกรรมพัฒนาผู้เรียน (4 ประเภท)' },
-  { id: 'activities', label: 'สรุปกิจกรรมพัฒนาผู้เรียน' },
-  { id: 'individual', label: 'รายงานผลการพัฒนาคุณภาพผู้เรียนรายบุคคล' },
-  { id: 'individualEval', label: 'รายงานผลการประเมินรายบุคคล (อ่านคิดฯ / คุณลักษณะ / กิจกรรม)' },
-];
-
+type PrintFilter = { subject?: string; activity?: string };
+type PrintJob = { ids: string[]; only?: PrintFilter };
+type PrintAction = { key: string; label: string; job?: PrintJob; screen?: () => React.ReactNode };
+type PrintGroup = { no: number; title: string; actions: PrintAction[] };
 
 const TRAITS = [
   '1. รักชาติ ศาสน์ กษัตริย์', '2. ซื่อสัตย์ สุจริต', '3. มีวินัย', '4. ใฝ่เรียนรู้',
@@ -84,7 +74,6 @@ const DOTS = '.....................................................';
 
 const PP5PrintCenter: React.FC<Props> = ({ selectedGrade, selectedSemester, selectedAcademicYear, onBack }) => {
   const [students, setStudents] = useState<Student[]>([]);
-  const [selected, setSelected] = useState<string[]>(SECTIONS.map(s => s.id));
   const [loading, setLoading] = useState(true);
 
   const info = useMemo(
@@ -101,8 +90,21 @@ const PP5PrintCenter: React.FC<Props> = ({ selectedGrade, selectedSemester, sele
     })();
   }, [selectedGrade, selectedAcademicYear]);
 
-  const toggle = (id: string) =>
-    setSelected(prev => (prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]));
+  // ติ๊กว่าพิมพ์ข้อไหนแล้ว เก็บในเครื่องนี้ (ไม่ใช้ key pp5- จึงไม่ซิงก์)
+  const doneKey = `dm-print-done-${selectedGrade}-${selectedAcademicYear}-${selectedSemester}`;
+  const [done, setDone] = useState<string[]>(() => readJSON(doneKey) || []);
+  useEffect(() => { setDone(readJSON(doneKey) || []); }, [doneKey]);
+  const saveDone = (next: string[]) => {
+    setDone(next);
+    try { localStorage.setItem(doneKey, JSON.stringify(next)); } catch { /* พื้นที่เต็ม */ }
+  };
+  // หน้าจอของเมนูอื่นที่เปิดซ้อนในหน้านี้
+  const [view, setView] = useState<PrintAction | null>(null);
+  // กลับจากหน้าอื่นแล้วเลื่อนมาที่รายการเดิม ไม่ต้องไล่หาใหม่
+  const lastKey = useRef('');
+  useEffect(() => {
+    if (!view && lastKey.current) document.getElementById(`print-row-${lastKey.current}`)?.scrollIntoView({ block: 'center' });
+  }, [view]);
 
   const gradeNum = selectedGrade.replace('ป.', '');
   const header = (title: string) => `
@@ -111,7 +113,8 @@ const PP5PrintCenter: React.FC<Props> = ({ selectedGrade, selectedSemester, sele
       <div class="subtitle">โรงเรียน${info?.schoolName || 'บ้านดอนมูล'} ชั้นประถมศึกษาปีที่ ${gradeNum} ปีการศึกษา ${selectedAcademicYear}</div>
     </div>`;
 
-  const buildHtml = (): string => {
+  // สร้างหน้าพิมพ์ของส่วนที่ระบุ (subject / activity = เฉพาะวิชาหรือกิจกรรมนั้น)
+  const buildPages = (selected: string[], only: PrintFilter = {}): string[] => {
     const pages: string[] = [];
 
     // ถ้าเนื้อหาแต่ละเรื่องไม่เกินครึ่ง A4 จะพิมพ์ 2 เรื่องต่อหน้า ถ้าเกินจะแยกเรื่องละหน้า
@@ -240,7 +243,8 @@ const PP5PrintCenter: React.FC<Props> = ({ selectedGrade, selectedSemester, sele
     }
 
     if (selected.includes('subjectCover')) {
-      computeSubjectResults(students, selectedGrade, selectedAcademicYear, selectedSemester).forEach(r => {
+      computeSubjectResults(students, selectedGrade, selectedAcademicYear, selectedSemester)
+        .filter(r => !only.subject || r.def.menuId === only.subject).forEach(r => {
         const done = students.map(s => r.results[s.id]).filter(v => v?.hasData);
         const subject = subjectInfo(r.def.menuId);
         const weekly = Number(subject?.hoursPerYear) > 0 ? Number(subject.hoursPerYear) / 40 : r.def.credit;
@@ -394,7 +398,7 @@ const PP5PrintCenter: React.FC<Props> = ({ selectedGrade, selectedSemester, sele
 
     if (selected.includes('elective')) {
       const results = computeSubjectResults(students, selectedGrade, selectedAcademicYear, selectedSemester)
-        .filter(r => r.def.category === 'elective');
+        .filter(r => r.def.category === 'elective' && (!only.subject || r.def.menuId === only.subject));
       const lists = results.map(r => {
         return `${header(`ผลการเรียนรายวิชาเพิ่มเติม : ${r.def.name}`)}
           <table style="margin-top:8px">
@@ -567,7 +571,7 @@ const PP5PrintCenter: React.FC<Props> = ({ selectedGrade, selectedSemester, sele
       // ตารางเช็คเวลาเข้าร่วมรายชั่วโมงแบบต้นแบบ กิจกรรมละ 1 หน้า A4 แนวนอน
       const rowMm = Math.min(6.2, 132 / Math.max(students.length, 20));
       const rowPt = Math.min(15, Math.floor(rowMm * 2.6 * 2) / 2);
-      ACTIVITY_DEFS.forEach(a => {
+      ACTIVITY_DEFS.filter(a => !only.activity || a.key === only.activity).forEach(a => {
         const hours = Array.from({ length: a.hours }, (_, i) => i);
         const blank = Math.max(0, 20 - students.length);
         pages.push(`<div class="land-page">
@@ -703,11 +707,13 @@ const PP5PrintCenter: React.FC<Props> = ({ selectedGrade, selectedSemester, sele
     }
 
 
-    return pages.map((p, i) => `<div${i < pages.length - 1 ? ' class="page-break"' : ''}>${p}</div>`).join('');
+    return pages;
   };
 
-  const handlePrint = () => {
-    if (selected.length === 0) { toast.error('กรุณาเลือกอย่างน้อย 1 ส่วน'); return; }
+  const printJobs = (title: string, jobs: PrintJob[]): boolean => {
+    const pages = jobs.flatMap(job => buildPages(job.ids, job.only));
+    if (pages.length === 0) { toast.error('ยังไม่มีข้อมูลสำหรับพิมพ์ข้อนี้'); return false; }
+    const html = pages.map((p, i) => `<div${i < pages.length - 1 ? ' class="page-break"' : ''}>${p}</div>`).join('');
     const css = `.rot { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; height: 155px; font-size: 15pt; line-height: 1; margin: 0 auto; }
       body, table { line-height: 1; }
       th, td { height: 7mm; }
@@ -760,11 +766,129 @@ const PP5PrintCenter: React.FC<Props> = ({ selectedGrade, selectedSemester, sele
       .info-table { margin-top: 8px; font-size: 16pt; }
       .info-table th, .info-table td { padding: 1px 6px; height: 7mm; }
       .nw { white-space: nowrap; }`;
-    // ถ้าเลือกพิมพ์หน้านี้หน้าเดียว ตั้งกระดาษทั้งเอกสารเป็นแนวนอนด้วย
-    const orientation = selected.every(id => LANDSCAPE_SECTIONS.includes(id)) ? 'landscape' : 'portrait';
-    if (!openPrintWindow(`ปพ.5 ${selectedGrade} ปีการศึกษา ${selectedAcademicYear}`, buildHtml(), orientation, css)) {
+    // ถ้าทุกส่วนเป็นแนวนอน ตั้งกระดาษทั้งเอกสารเป็นแนวนอนด้วย
+    const orientation = jobs.every(j => j.ids.every(id => LANDSCAPE_SECTIONS.includes(id))) ? 'landscape' : 'portrait';
+    if (!openPrintWindow(title, html, orientation, css)) {
       toast.error('กรุณาอนุญาต pop-ups เพื่อพิมพ์');
+      return false;
     }
+    return true;
+  };
+
+  // ---------- รายการเอกสารตามองค์ประกอบ ปพ.5 ----------
+  const screenProps = {
+    selectedGrade, selectedSemester, selectedAcademicYear,
+    onBack: () => setView(null),
+  };
+  const direct = (key: string, label: string, ...ids: string[]): PrintAction => ({ key, label, job: { ids } });
+  const core = PP5_SUBJECTS.filter(x => x.category === 'core');
+  const electiveDefs = [
+    ...PP5_SUBJECTS.filter(x => x.category === 'elective').map(x => ({ id: x.menuId, name: x.name })),
+    ...((info?.subjects || []) as any[])
+      .filter(x => String(x?.id || '').startsWith('custom-elective-'))
+      .map(x => ({ id: String(x.id), name: x.name || 'รายวิชาเพิ่มเติม' })),
+  ];
+  const electiveSubject = (id: string, name: string): SubjectInfo => {
+    const mapId = id === 'anti-corruption' ? 'anticorrupt' : id === 'english-comm' ? 'english2' : id;
+    const saved = ((info?.subjects || []) as any[]).find(x => x?.id === mapId);
+    const base = saved || getDefaultSubjectsForGrade(gradeNum).find(x => x.id === mapId);
+    return {
+      code: '', shortName: name, hoursPerWeek: 1, hoursPerYear: 40, passingCriteria: 50,
+      teacherId: '', teacherName: '', subjectCode: '', category: 'elective', name,
+      ...(base || {}),
+      id,
+    } as SubjectInfo;
+  };
+
+  const groups: PrintGroup[] = [
+    { no: 1, title: 'หน้าปก ปพ.5', actions: [
+      direct('1-cover', 'หน้าปก', 'cover'), direct('1-front', 'ปกสรุปผลการประเมินประจำชั้น', 'front')] },
+    { no: 2, title: 'ข้อมูลพื้นฐานนักเรียน', actions: [direct('2', 'ข้อมูลพื้นฐานนักเรียน', 'basicInfo')] },
+    { no: 3, title: 'บัญชีเรียกชื่อ', actions: [
+      direct('3-list', 'รายชื่อนักเรียน', 'students'),
+      { key: '3-day', label: 'เวลาเรียนรายวัน', screen: () => <PP5Attendance {...screenProps} /> },
+      { key: '3-hour', label: 'เวลาเรียนรายชั่วโมง', screen: () => <PP5AttendanceHoursSummary {...screenProps} /> },
+    ] },
+    ...core.map((sub, i): PrintGroup => {
+      const no = 4 + i;
+      const actions: PrintAction[] = [
+        { key: `${no}-1`, label: '1) ปกอนุมัติ', job: { ids: ['subjectCover'], only: { subject: sub.menuId } } },
+        { key: `${no}-2`, label: '2) ตัวชี้วัดชั้นปี', screen: () => <CurriculumIndicators gradeLevel={selectedGrade} subjectMenuId={sub.menuId} onBack={screenProps.onBack} /> },
+        { key: `${no}-3`, label: '3) คะแนน ตชว.', screen: () => <IndicatorScoreEntry subjectMenuId={sub.menuId} {...screenProps} /> },
+        { key: `${no}-4`, label: '4) รายงานรายมาตรฐาน', screen: () => <StandardReport subjectMenuId={sub.menuId} {...screenProps} /> },
+      ];
+      if (sub.menuId !== 'history') {
+        actions.push({ key: `${no}-5`, label: '5) วิเคราะห์ผลสัมฤทธิ์', screen: () => <AchievementAnalysisReport onlyMenuId={sub.menuId} {...screenProps} /> });
+      }
+      return { no, title: sub.name, actions };
+    }),
+    { no: 13, title: 'รายวิชาเพิ่มเติม', actions: electiveDefs.flatMap((e): PrintAction[] => [
+      { key: `13-${e.id}-1`, label: `${e.name} : ปกอนุมัติ`, job: { ids: ['subjectCover'], only: { subject: e.id } } },
+      { key: `13-${e.id}-2`, label: `${e.name} : รายงานผลการเรียนรู้`, screen: () => <ElectiveScoreEntry subjectInfo={electiveSubject(e.id, e.name)} {...screenProps} /> },
+    ]) },
+    { no: 14, title: 'สรุปผลสัมฤทธิ์ทางการเรียน (ตาราง)', actions: [direct('14', 'ตาราง', 'grades')] },
+    { no: 15, title: 'สรุปผลสัมฤทธิ์ทางการเรียน (กราฟ)', actions: [direct('15', 'กราฟ', 'chart')] },
+    { no: 16, title: 'วิเคราะห์ผลสัมฤทธิ์รวม 8 กลุ่มสาระฯ', actions: [direct('16', 'วิเคราะห์รวม', 'analysis')] },
+    { no: 17, title: 'ปกเสนออนุมัติ คุณลักษณะฯ / อ่าน คิดวิเคราะห์ฯ', actions: [direct('17', 'ปกเสนออนุมัติ', 'evalCover')] },
+    { no: 18, title: 'สรุปการประเมินคุณลักษณะอันพึงประสงค์', actions: [direct('18', 'แบบสรุป', 'traits')] },
+    { no: 19, title: 'สรุปการประเมินการอ่าน คิดวิเคราะห์ และเขียน', actions: [direct('19', 'แบบสรุป', 'reading')] },
+    { no: 20, title: 'ปกเสนออนุมัติกิจกรรมพัฒนาผู้เรียน', actions: [direct('20', 'ปกเสนออนุมัติ', 'activityCover')] },
+    { no: 21, title: 'แบบประเมินกิจกรรมพัฒนาผู้เรียน', actions: ACTIVITY_DEFS.map((a, i): PrintAction => (
+      { key: `21-${a.key}`, label: `${i + 1}) ${a.name}`, job: { ids: ['activityForms'], only: { activity: a.key } } })) },
+    { no: 22, title: 'สรุปการประเมินกิจกรรมพัฒนาผู้เรียน', actions: [direct('22', 'แบบสรุป', 'activities')] },
+  ];
+  // เอกสารที่ไม่อยู่ในองค์ประกอบ แต่ยังพิมพ์ได้เหมือนเดิม
+  const extras: PrintAction[] = [
+    direct('x-ratio', 'การกำหนดสัดส่วนคะแนน', 'ratio'),
+    direct('x-elective', 'คะแนนรายวิชาเพิ่มเติม (รวมทุกวิชา)', 'elective'),
+    direct('x-individual', 'รายงานผลการพัฒนาคุณภาพรายบุคคล', 'individual'),
+    direct('x-individualEval', 'รายงานผลการประเมินรายบุคคล', 'individualEval'),
+  ];
+
+  const numbered = groups.flatMap(g => g.actions.map(a => ({ ...a, no: g.no })));
+  const next = numbered.find(a => !done.includes(a.key));
+  const toggleDone = (key: string) =>
+    saveDone(done.includes(key) ? done.filter(k => k !== key) : [...done, key]);
+  const run = (action: PrintAction) => {
+    if (action.screen) { lastKey.current = action.key; setView(action); window.scrollTo({ top: 0 }); return; }
+    if (loading) { toast.error('กำลังโหลดรายชื่อนักเรียน รอสักครู่'); return; }
+    const title = `${action.label} ${selectedGrade} ปีการศึกษา ${selectedAcademicYear}`;
+    if (action.job && printJobs(title, [action.job]) && !done.includes(action.key)) saveDone([...done, action.key]);
+  };
+
+  if (view?.screen) {
+    const printed = done.includes(view.key);
+    return (
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-900">
+          <Button size="sm" variant="outline" onClick={() => setView(null)}>
+            <ArrowLeft className="w-4 h-4 mr-1" />กลับรายการพิมพ์
+          </Button>
+          <span className="flex-1 min-w-[200px]">{view.label} — กดปุ่มพิมพ์ในหน้านี้ เสร็จแล้วกดติ๊กว่าพิมพ์แล้ว</span>
+          <Button size="sm" onClick={() => { if (!printed) toggleDone(view.key); setView(null); }}>
+            <Check className="w-4 h-4 mr-1" />พิมพ์แล้ว ไปรายการ
+          </Button>
+        </div>
+        {view.screen()}
+      </div>
+    );
+  }
+
+  const row = (action: PrintAction) => {
+    const printed = done.includes(action.key);
+    return (
+      <div key={action.key} id={`print-row-${action.key}`} className="flex items-center gap-2 py-1.5">
+        <button type="button" onClick={() => toggleDone(action.key)}
+          aria-label={printed ? 'ยกเลิกเครื่องหมายพิมพ์แล้ว' : 'ทำเครื่องหมายว่าพิมพ์แล้ว'}
+          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded border ${printed ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-gray-400 bg-white'}`}>
+          {printed && <Check className="h-4 w-4" />}
+        </button>
+        <span className="flex-1 min-w-0 break-words text-sm">{action.label}</span>
+        <Button size="sm" variant={printed ? 'outline' : 'default'} onClick={() => run(action)}>
+          <Printer className="w-4 h-4 mr-1" />{action.screen ? 'เปิดพิมพ์' : 'พิมพ์'}
+        </Button>
+      </div>
+    );
   };
 
   return (
@@ -784,26 +908,32 @@ const PP5PrintCenter: React.FC<Props> = ({ selectedGrade, selectedSemester, sele
       </Card>
 
       <Card>
-        <CardContent className="pt-4 space-y-4">
-          <div className="text-sm text-muted-foreground">
-            เลือกส่วนที่ต้องการพิมพ์ ระบบจะรวมเป็นเอกสารเดียว (A4 แนวตั้ง) แยกหน้าให้อัตโนมัติ
+        <CardContent className="flex flex-wrap items-center gap-3 pt-5">
+          <div className="flex-1 min-w-[200px] text-sm">
+            พิมพ์แล้ว {numbered.filter(a => done.includes(a.key)).length} จาก {numbered.length} รายการ
+            {next ? <div className="font-medium">ถัดไป: ข้อ {next.no} {next.label}</div> : <div className="font-medium text-emerald-700">ครบทุกรายการแล้ว</div>}
           </div>
-          <div className="grid gap-2 sm:grid-cols-2">
-            {SECTIONS.map(s => (
-              <label key={s.id} className="flex items-center gap-2 border rounded p-2 cursor-pointer hover:bg-muted/50">
-                <Checkbox checked={selected.includes(s.id)} onCheckedChange={() => toggle(s.id)} />
-                <span>{s.label}</span>
-              </label>
-            ))}
-          </div>
-          <div className="flex items-center gap-3">
-            <Button variant="outline" onClick={() => setSelected(SECTIONS.map(s => s.id))}>เลือกทั้งหมด</Button>
-            <Button variant="outline" onClick={() => setSelected([])}>ล้างการเลือก</Button>
-            <Button onClick={handlePrint} disabled={loading} className="ml-auto bg-slate-800 hover:bg-slate-900">
-              <Printer className="w-4 h-4 mr-1" />พิมพ์เอกสาร ({students.length} คน)
-            </Button>
-          </div>
+          <Button disabled={!next || loading} onClick={() => next && run(next)}>
+            <Printer className="w-4 h-4 mr-2" />{loading ? 'กำลังโหลด...' : 'พิมพ์รายการถัดไป'}
+          </Button>
+          <Button variant="outline" onClick={() => saveDone([])}>เริ่มนับใหม่</Button>
         </CardContent>
+      </Card>
+
+      {groups.map(g => (
+        <Card key={g.no}>
+          <CardHeader className="py-3">
+            <CardTitle className="text-base">{g.no}. {g.title}</CardTitle>
+          </CardHeader>
+          <CardContent className="pt-0 pb-3 divide-y">{g.actions.map(row)}</CardContent>
+        </Card>
+      ))}
+
+      <Card>
+        <CardHeader className="py-3">
+          <CardTitle className="text-base">เอกสารเสริม (ไม่อยู่ในองค์ประกอบ)</CardTitle>
+        </CardHeader>
+        <CardContent className="pt-0 pb-3 divide-y">{extras.map(row)}</CardContent>
       </Card>
     </div>
   );
