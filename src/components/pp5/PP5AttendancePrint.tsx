@@ -1,7 +1,12 @@
 
 import React from 'react';
 import type { Student } from '@/types/student';
-import { getEmptyRowData } from '@/utils/pp5PrintUtils';
+
+// A4 แนวนอนหนึ่งหน้า: เติมแถวว่างถึง 25 แถว นักเรียนเกินนั้นบีบแถวลง (ได้ถึง 32 คน)
+// เกิน 32 คนจึงขึ้นหน้า 2
+const BLANK_TARGET = 25;
+const MAX_ONE_PAGE = 32;
+const BODY_MM = 154;
 
 interface DayColumn {
   day: number;
@@ -35,11 +40,15 @@ const PP5AttendancePrint: React.FC<PP5AttendancePrintProps> = ({
   month,
 }) => {
   // Calculate summary
-  const schoolDays = dayColumns.filter(d => !d.weekend && !d.holiday);
-  
+  const rows = Math.max(students.length, BLANK_TARGET);
+  const rowMm = rows <= MAX_ONE_PAGE ? Math.min(6, BODY_MM / rows) : 6;
+  const emptyCount = Math.max(0, BLANK_TARGET - students.length);
+
   return (
-    <div style={{ fontFamily: "'TH SarabunPSK', 'TH Sarabun', 'Sarabun', sans-serif", padding: '5mm' }}>
+    <div className="att-print" style={{ fontFamily: "'TH SarabunPSK', 'TH Sarabun', 'Sarabun', sans-serif", padding: '2mm 4mm' }}>
       <style>{`
+        html, body { background: #fff !important; margin: 0; min-height: 0 !important; }
+        .att-print tbody td { height: ${rowMm.toFixed(2)}mm; line-height: 1; padding-top: 0 !important; padding-bottom: 0 !important; }
         body {
           -webkit-print-color-adjust: exact !important;
           print-color-adjust: exact !important;
@@ -177,7 +186,7 @@ const PP5AttendancePrint: React.FC<PP5AttendancePrintProps> = ({
             </tr>
           ))}
           {/* Empty rows to fill A4 */}
-          {Array.from({ length: getEmptyRowData(students.length).count }).map((_, i) => (
+          {Array.from({ length: emptyCount }).map((_, i) => (
             <tr key={`empty-${i}`}>
               <td style={{ border: '1px solid #000', padding: '1px 4px', textAlign: 'center', fontSize: '12pt', color: '#ccc' }}>
                 {students.length + i + 1}

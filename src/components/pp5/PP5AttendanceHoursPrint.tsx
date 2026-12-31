@@ -2,7 +2,6 @@
 import React from 'react';
 import type { Student } from '@/types/student';
 import type { MonthSummary, StudentMonthAttendance, ReportType } from './PP5AttendanceHoursSummary';
-import { getEmptyRowData } from '@/utils/pp5PrintUtils';
 import { getSemesterMonths, getThaiMonthName } from '@/utils/thaiHolidays';
 
 interface ThaiHoliday {
@@ -36,6 +35,10 @@ const PP5AttendanceHoursPrint: React.FC<PP5AttendanceHoursPrintProps> = ({
   getStudentMonthAttendance,
 }) => {
   const gradeNum = grade.replace('ป.', '');
+  // A4 แนวตั้งหน้าเดียว: เติมแถวว่างถึง 30 แถว นักเรียนเกินนั้นบีบแถวลง (ได้ถึง 40 คน) เกินจึงขึ้นหน้า 2
+  const rows = Math.max(students.length, 30);
+  const rowMm = rows <= 40 ? Math.min(6.4, 206 / rows) : 6;
+  const emptyCount = Math.max(0, 30 - students.length);
 
   const getTitle = () => {
     if (reportType === 'semester1') return `แบบสรุปเวลาเรียน ชั้นประถมศึกษาปีที่ ${gradeNum} ภาคเรียนที่ 1/${academicYear}`;
@@ -127,7 +130,7 @@ const PP5AttendanceHoursPrint: React.FC<PP5AttendanceHoursPrintProps> = ({
             );
           })}
           {/* Empty rows to fill A4 */}
-          {Array.from({ length: getEmptyRowData(students.length).count }).map((_, i) => {
+          {Array.from({ length: emptyCount }).map((_, i) => {
             const totalCols = 4 + monthSummaries.length * 4 + 5;
             return (
               <tr key={`empty-${i}`}>
@@ -160,9 +163,9 @@ const PP5AttendanceHoursPrint: React.FC<PP5AttendanceHoursPrintProps> = ({
             <th rowSpan={2} style={thStyle({ width: '25px' })}>ที่</th>
             <th rowSpan={2} style={thStyle({ width: '130px', textAlign: 'left' as const })}>ชื่อ - นามสกุล</th>
             <th rowSpan={2} style={thStyle({ width: '45px', fontSize: '9pt' })}>เวลาเรียน<br/>(วัน)</th>
-            <th colSpan={5} style={thStyle({ fontSize: '10pt', color: '#e65100' })}>รวมภาค 1</th>
-            <th colSpan={5} style={thStyle({ fontSize: '10pt', color: '#1565c0' })}>รวมภาค 2</th>
-            <th colSpan={5} style={thStyle({ fontSize: '10pt', color: '#2e7d32' })}>รวมทั้งปี</th>
+            <th colSpan={6} style={thStyle({ fontSize: '10pt', color: '#e65100' })}>รวมภาค 1</th>
+            <th colSpan={6} style={thStyle({ fontSize: '10pt', color: '#1565c0' })}>รวมภาค 2</th>
+            <th colSpan={6} style={thStyle({ fontSize: '10pt', color: '#2e7d32' })}>รวมทั้งปี</th>
           </tr>
           <tr>
             {/* Sem 1 */}
@@ -231,11 +234,11 @@ const PP5AttendanceHoursPrint: React.FC<PP5AttendanceHoursPrintProps> = ({
             );
           })}
           {/* Empty rows to fill A4 */}
-          {Array.from({ length: getEmptyRowData(students.length).count }).map((_, i) => (
+          {Array.from({ length: emptyCount }).map((_, i) => (
             <tr key={`empty-${i}`}>
               <td style={tdStyle({ textAlign: 'center' as const, color: '#ccc' })}>{students.length + i + 1}</td>
               <td style={tdStyle({ whiteSpace: 'nowrap' as const })}>&nbsp;</td>
-              {Array.from({ length: 16 }).map((_, j) => (
+              {Array.from({ length: 19 }).map((_, j) => (
                 <td key={j} style={tdStyle({ textAlign: 'center' as const })}></td>
               ))}
             </tr>
@@ -246,8 +249,10 @@ const PP5AttendanceHoursPrint: React.FC<PP5AttendanceHoursPrintProps> = ({
   };
 
   return (
-    <div style={{ fontFamily: "'TH SarabunPSK', 'TH Sarabun', 'Sarabun', sans-serif", padding: '10mm' }}>
+    <div style={{ fontFamily: "'TH SarabunPSK', 'TH Sarabun', 'Sarabun', sans-serif", padding: '0 3mm' }} className="hours-print">
       <style>{`
+        html, body { background: #fff !important; margin: 0; min-height: 0 !important; }
+        .hours-print tbody td { height: ${rowMm.toFixed(2)}mm; line-height: 1; padding-top: 0 !important; padding-bottom: 0 !important; }
         body { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
         @page { size: A4 portrait; margin: 10mm; }
         @media print {
