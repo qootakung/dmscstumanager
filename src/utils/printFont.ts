@@ -47,6 +47,11 @@ const inject = (doc: Document, printOnly: boolean) => {
   if (doc.fonts) void loadFonts(doc);
 };
 
+// บนมือถือ/แท็บเล็ต เหตุการณ์ afterprint อาจมาก่อนพิมพ์เสร็จ จึงปิดหน้าต่างเองเฉพาะบนคอมพิวเตอร์
+const isMobile = () =>
+  /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
+  (/Macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+
 // หน้าต่างพิมพ์ที่เปิดใหม่ไม่ได้รับ CSS จากหน้าหลัก จึงต้องใส่ฟอนต์ให้เอง
 const preparePopup = (win: Window) => {
   const doc = win.document;
@@ -69,6 +74,11 @@ const preparePopup = (win: Window) => {
     const timeout = new Promise((resolve) => setTimeout(resolve, 5000));
     void Promise.race([loadFonts(win.document), timeout]).then(() => {
       waiting = false;
+      // พิมพ์เสร็จหรือกดยกเลิก ให้ปิดหน้าต่างเอง จะได้ไม่ค้างไว้ให้ไล่ปิด
+      // (ต้องผูกตรงนี้ เพราะ document.write จะล้าง listener ที่ผูกไว้ก่อนหน้า)
+      if (!isMobile()) {
+        win.addEventListener('afterprint', () => setTimeout(nativeWinClose, 200), { once: true });
+      }
       nativePrint();
       if (closeRequested) nativeWinClose();
     });
