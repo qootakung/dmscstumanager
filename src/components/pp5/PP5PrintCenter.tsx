@@ -184,7 +184,7 @@ const PP5PrintCenter: React.FC<Props> = ({ selectedGrade, selectedSemester, sele
       pages.push(`<div class="cover">
         <div class="pp5no">ปพ.5</div>
         <div class="center" style="padding-top:6mm">
-          <img class="emblem" src="${EMBLEM}" alt="" style="height:40mm" />
+          <img class="emblem" src="${EMBLEM}" alt="" style="height:28mm" />
           <div style="font-size:24pt;font-weight:bold;margin-top:6mm">แบบบันทึกผลการพัฒนาคุณภาพผู้เรียน</div>
           <div style="font-size:20pt;font-weight:bold">ชั้นประถมศึกษาปีที่ ${gradeNum}</div>
           <div style="font-size:20pt;font-weight:bold">ปีการศึกษา ${selectedAcademicYear}</div>
@@ -727,7 +727,7 @@ const PP5PrintCenter: React.FC<Props> = ({ selectedGrade, selectedSemester, sele
       .two { display: grid; grid-template-columns: 1fr 1fr; column-gap: 8mm; margin: 0 4mm; }
       .propose { font-weight: bold; margin-top: 2.5mm; }
       .choice { text-align: center; margin-top: 3mm; }
-      .doc-head { text-align: right; margin-bottom: 4px; line-height: 1.05; }
+      .doc-head { text-align: center; margin-bottom: 4px; line-height: 1.05; }
       .grid-table th, .grid-table td { padding: 0 2px; background: #fff; }
       .vcol { width: 11mm; vertical-align: bottom; }
       .rotw { writing-mode: vertical-rl; transform: rotate(180deg); height: 50mm; margin: 0 auto; line-height: 1; font-size: 15pt; }
