@@ -32,6 +32,29 @@ import {
 } from './types';
 import { toast } from 'sonner';
 
+// หัวหน้ากลุ่มสาระฯ เป็นข้อมูลของทั้งโรงเรียน กรอกครั้งเดียวต่อปีการศึกษา ใช้พิมพ์ได้ทุกชั้น
+// (key ขึ้นต้นด้วย pp5- จึงซิงก์ขึ้นระบบกลางให้ทุกเครื่องเหมือนข้อมูล ปพ.5 อื่น)
+export const SUBJECT_HEAD_GROUPS = [
+  { id: 'thai', label: 'ภาษาไทย' },
+  { id: 'math', label: 'คณิตศาสตร์' },
+  { id: 'science', label: 'วิทยาศาสตร์และเทคโนโลยี' },
+  { id: 'social', label: 'สังคมศึกษา ศาสนาและวัฒนธรรม' },
+  { id: 'health', label: 'สุขศึกษาและพลศึกษา' },
+  { id: 'art', label: 'ศิลปะ' },
+  { id: 'career', label: 'การงานอาชีพ' },
+  { id: 'english', label: 'ภาษาต่างประเทศ' },
+] as const;
+
+export const subjectHeadsKey = (academicYear: string) => `pp5-heads-${academicYear}`;
+
+export const readSubjectHeads = (academicYear: string): Record<string, string> => {
+  try {
+    return JSON.parse(localStorage.getItem(subjectHeadsKey(academicYear)) || '{}') || {};
+  } catch {
+    return {};
+  }
+};
+
 interface BasicInfoEntryProps {
   selectedGrade: string;
   selectedSemester: string;
@@ -84,6 +107,11 @@ const BasicInfoEntry: React.FC<BasicInfoEntryProps> = ({
   const [teacherDialogOpen, setTeacherDialogOpen] = useState(false);
   const [currentTeacherField, setCurrentTeacherField] = useState<string>('');
   const [teachers, setTeachers] = useState<Teacher[]>([]);
+  const [subjectHeads, setSubjectHeads] = useState<Record<string, string>>(() => readSubjectHeads(selectedAcademicYear));
+
+  useEffect(() => {
+    setSubjectHeads(readSubjectHeads(basicInfo.academicYear));
+  }, [basicInfo.academicYear]);
 
   const loadOrInitializeForContext = (gradeLevel: string, academicYear: string, semester: string) => {
     const storageKey = makeStorageKey(gradeLevel, academicYear, semester);
@@ -176,7 +204,10 @@ const BasicInfoEntry: React.FC<BasicInfoEntryProps> = ({
   const handleTeacherSelect = (teacher: Teacher) => {
     const fullName = `${teacher.firstName} ${teacher.lastName}`;
     
-    if (currentTeacherField.startsWith('subject-')) {
+    if (currentTeacherField.startsWith('head-')) {
+      const groupId = currentTeacherField.replace('head-', '');
+      setSubjectHeads(prev => ({ ...prev, [groupId]: fullName }));
+    } else if (currentTeacherField.startsWith('subject-')) {
       const subjectId = currentTeacherField.replace('subject-', '');
       setSubjects(prev => prev.map(s => 
         s.id === subjectId 
@@ -206,6 +237,11 @@ const BasicInfoEntry: React.FC<BasicInfoEntryProps> = ({
       savedAt: new Date().toISOString(),
     };
     localStorage.setItem(storageKey, JSON.stringify(data));
+    // บันทึกเฉพาะเมื่อมีการแก้ จะได้ไม่เขียนทับข้อมูลกลางด้วยค่าว่าง
+    const heads = JSON.stringify(subjectHeads);
+    if (heads !== JSON.stringify(readSubjectHeads(basicInfo.academicYear))) {
+      localStorage.setItem(subjectHeadsKey(basicInfo.academicYear), heads);
+    }
     toast.success(`บันทึกข้อมูลพื้นฐานแล้ว (ป.${basicInfo.gradeLevel}/${basicInfo.academicYear}/ทั้งปี)`);
   };
 
@@ -456,6 +492,39 @@ const BasicInfoEntry: React.FC<BasicInfoEntryProps> = ({
                     className="bg-cyan-50 border-cyan-200"
                   />
                 </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* หัวหน้ากลุ่มสาระฯ: ใช้ร่วมกันทุกชั้น */}
+          <Card className="border-2 border-indigo-200 shadow-lg">
+            <CardHeader className="bg-gradient-to-r from-indigo-500 to-blue-600 text-white rounded-t-lg">
+              <CardTitle className="flex items-center gap-2">
+                <UserPlus className="w-5 h-5" />
+                หัวหน้ากลุ่มสาระการเรียนรู้
+              </CardTitle>
+              <p className="text-sm text-indigo-100">
+                กรอกครั้งเดียว ใช้ทุกชั้นในปีการศึกษา {basicInfo.academicYear} แล้วกด “บันทึกข้อมูล”
+              </p>
+            </CardHeader>
+            <CardContent className="pt-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {SUBJECT_HEAD_GROUPS.map(group => (
+                  <div key={group.id} className="space-y-2">
+                    <Label className="text-pink-600 font-medium">{group.label}</Label>
+                    <div className="flex gap-2">
+                      <Input
+                        value={subjectHeads[group.id] || ''}
+                        onChange={(e) => setSubjectHeads(prev => ({ ...prev, [group.id]: e.target.value }))}
+                        className="bg-cyan-50 border-cyan-200 flex-1"
+                        placeholder="เลือกหัวหน้ากลุ่มสาระฯ"
+                      />
+                      <Button variant="outline" size="icon" onClick={() => openTeacherDialog(`head-${group.id}`)}>
+                        <UserPlus className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  </div>
+                ))}
               </div>
             </CardContent>
           </Card>

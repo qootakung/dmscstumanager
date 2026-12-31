@@ -9,6 +9,7 @@ import {
   computeSubjectResults, sortStudents, fullName, getBasicInfo,
 } from '@/utils/pp5GradeCalc';
 import { openPrintWindow } from '@/utils/pp5Print';
+import { readSubjectHeads } from './BasicInfoEntry';
 import { toast } from 'sonner';
 
 interface Props {
@@ -168,6 +169,15 @@ const PP5PrintCenter: React.FC<Props> = ({ selectedGrade, selectedSemester, sele
       ? signLine('ครูประจำชั้น', homeTeachers[0])
       : `<div class="pair">${homeTeachers.map(n => `
           <div class="sg"><div>ลงชื่อ.................................ครูประจำชั้น</div><div>( ${n} )</div></div>`).join('')}</div>`);
+    const assessor = info?.assessmentEvaluator || '';
+    const heads = readSubjectHeads(selectedAcademicYear);
+    // รายวิชาเพิ่มเติมนับตามกลุ่มสาระที่สังกัด
+    const headOf = (menuId: string, name: string) => {
+      const fixed: Record<string, string> = { history: 'social', 'anti-corruption': 'social', 'english-comm': 'english' };
+      const group = fixed[menuId] || (heads[menuId] !== undefined ? menuId
+        : name.includes('วิทย') ? 'science' : name.includes('คณิต') ? 'math' : name.includes('อังกฤษ') ? 'english' : menuId);
+      return heads[group] || '';
+    };
     const approval = (title: string, first: string[]) => `
       <div class="sec">${title}</div>
       <div class="sg-col">
@@ -199,8 +209,7 @@ const PP5PrintCenter: React.FC<Props> = ({ selectedGrade, selectedSemester, sele
         </div>
         <div class="sg-col" style="margin-top:12mm">
           ${signHome()}
-          ${signLine('หัวหน้าระดับประถมศึกษา')}
-          ${signLine('ฝ่ายวัดผลประเมินผล')}
+          ${signLine('ฝ่ายวัดผลประเมินผล', assessor)}
           ${signLine('หัวหน้าฝ่ายวิชาการ', info?.academicHead)}
           ${signLine('ผู้อนุมัติผลการเรียน', director)}
           <div class="sg sg-date"><div>ผู้อำนวยการโรงเรียน${schoolName}</div><div>วันที่ ........ เดือน ................... พ.ศ. ..........</div></div>
@@ -254,8 +263,8 @@ const PP5PrintCenter: React.FC<Props> = ({ selectedGrade, selectedSemester, sele
           </table>
           ${approval('การอนุมัติผลการเรียน', [
             signLine('ครูผู้สอน', subject?.teacherName),
-            signLine('หัวหน้ากลุ่มสาระฯ'),
-            signLine('ฝ่ายวัดผลประเมินผล'),
+            signLine('หัวหน้ากลุ่มสาระฯ', headOf(r.def.menuId, r.def.name)),
+            signLine('ฝ่ายวัดผลประเมินผล', assessor),
           ])}</div>`);
       });
     }
@@ -519,8 +528,7 @@ const PP5PrintCenter: React.FC<Props> = ({ selectedGrade, selectedSemester, sele
         </table>
         ${approval('การอนุมัติผลการประเมิน', [
           signHome(),
-          signLine('หัวหน้าระดับประถมศึกษา'),
-          signLine('ฝ่ายวัดผลประเมินผล'),
+          signLine('ฝ่ายวัดผลประเมินผล', assessor),
         ])}</div>`);
     }
 
@@ -551,7 +559,7 @@ const PP5PrintCenter: React.FC<Props> = ({ selectedGrade, selectedSemester, sele
         ${table('การอ่าน คิดวิเคราะห์ และเขียน', readJSON(`pp5-reading-analysis-${selectedGrade}-${selectedAcademicYear}-${selectedSemester}`), readingLevel)}
         ${approval('การอนุมัติผลการประเมิน', [
           signHome(),
-          signLine('ฝ่ายวัดผลประเมินผล'),
+          signLine('ฝ่ายวัดผลประเมินผล', assessor),
         ])}</div>`);
     }
 
