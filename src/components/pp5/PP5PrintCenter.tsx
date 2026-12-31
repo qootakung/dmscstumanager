@@ -715,6 +715,10 @@ const PP5PrintCenter: React.FC<Props> = ({ selectedGrade, selectedSemester, sele
       .fv { border-bottom: 1px solid #000; text-align: center; min-width: 0; line-height: 1.05; }
       .count { margin: 0 14mm 0 22mm; }
       .count .fl { font-weight: normal; }
+      /* เส้นใต้ยังเริ่มต่อจากหัวข้อเหมือนเดิม ย้ายเฉพาะข้อความให้ชิดซ้ายในแนวเดียวกัน */
+      .cover > .frow > .fl:first-child { min-width: 40mm; display: flex; }
+      .cover > .frow > .fl:first-child::after { content: ''; flex: 1; border-bottom: 1px solid #000; margin: 0 -6px 0 6px; }
+      .cover > .frow > .fv { text-align: left; padding-left: 4mm; }
       .sec { font-weight: bold; margin: 2.5mm 0 1mm; }
       .cv-table th, .cv-table td { padding: 0 3px; height: 6.2mm; background: #fff; }
       .cv-table .grp td { font-weight: bold; background: #ddd; }
