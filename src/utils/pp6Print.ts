@@ -42,8 +42,33 @@ export const PP6_CSS = `
   .row { display: flex; justify-content: space-between; gap: 12px; margin-top: 26px; }
   .sg { flex: 1; text-align: center; line-height: 1.6; }
   .line { border-bottom: 1px dotted #000; height: 26px; }
-  .cover { text-align: center; line-height: 1.9; padding-top: 4mm; }
-  .emblem { display: block; height: 28mm; margin: 0 auto 4mm; }
+  .cover { text-align: center; color: #000; }
+  .cv { position: relative; max-width: 170mm; height: 271mm; margin: 0 auto; display: flex; flex-direction: column; align-items: center; border: 2px solid #1b2a4a; padding: 11mm 7mm 13mm; line-height: 1.25; }
+  .cv::before { content: ''; position: absolute; inset: 1mm; border: 1px solid #1b2a4a; }
+  .cv-tag { align-self: flex-end; margin-right: 5mm; border: 1px solid #1b2a4a; padding: 1.5mm 6mm; font-size: 22pt; font-weight: bold; }
+  .emblem { height: 35mm; margin: 4mm 0 5mm; }
+  .cv-title { font-size: 31pt; font-weight: bold; }
+  .cv-level { font-size: 26pt; font-weight: bold; }
+  .cv-school { font-size: 29pt; font-weight: bold; margin-top: 7mm; }
+  .cv-addr { font-size: 21pt; }
+  .cv-class { width: 122mm; max-width: 100%; margin-top: 9mm; border-top: 1px solid #1b2a4a; border-bottom: 1px solid #1b2a4a; padding: 3.5mm 0; font-size: 25pt; font-weight: bold; }
+  .cv-class span { display: inline-block; width: 6mm; }
+  .cv-box { width: 122mm; max-width: 100%; margin-top: 6mm; border: 1px solid #1b2a4a; text-align: left; font-size: 22pt; }
+  .cv-box > div { padding: 3.5mm 5mm; }
+  .cv-box > div + div { border-top: 1px solid #999; }
+  .cv-box b { margin-left: 2mm; }
+  .cv-two { display: flex; }
+  .cv-two span:first-child { flex: 0 0 58%; }
+  .cv-signs { width: 100%; margin-top: auto; font-size: 16pt; line-height: 1; }
+  .cv-row { display: flex; justify-content: center; align-items: flex-start; }
+  .cv-row > div { width: 50%; }
+  .cv-row + .cv-row { margin-top: 12mm; }
+  .cv-2t .emblem { height: 29mm; margin: 1mm 0 3mm; }
+  .cv-2t .cv-school { margin-top: 3mm; }
+  .cv-2t .cv-class { margin-top: 4mm; padding: 2mm 0; }
+  .cv-2t .cv-box { margin-top: 4mm; }
+  .cv-2t .cv-box > div { padding: 2mm 5mm; }
+  @media screen and (max-width: 600px) { .cv { height: auto; padding: 6mm 3mm; } .cv-title { font-size: 21pt; } .cv-school { font-size: 20pt; } .cv-signs { font-size: 12pt; margin-top: 10mm; } }
   .comment { white-space: pre-wrap; border: 1px solid #000; min-height: 70px; padding: 4px 8px; margin-top: 4px; }
 `;
 
@@ -67,20 +92,28 @@ export const buildPP6Html = (h: PP6Header, students: PP6Student[], comments: Rec
       ['สอบได้ลำดับที่', s.rank === null ? '-' : String(s.rank)],
       ['สรุปผลการประเมิน', s.decision],
     ];
+    // ครูประจำชั้น 1 คน: ลงชื่อคู่กับ ผอ. / 2 คน: ครูคู่กันแถวบน ผอ. แถวล่าง
+    const homeSign = (name: string) => `<div>ลงชื่อ ${DOTS}<br/>ครูประจำชั้น<br/>( ${esc(name) || DOTS} )</div>`;
+    const directorSign = `<div>ลงชื่อ ${DOTS}<br/>( ${esc(h.director) || DOTS} )<br/>${esc(h.directorPosition)}</div>`;
+    const coverSigns = h.teacher2
+      ? `<div class="cv-signs"><div class="cv-row">${homeSign(h.teacher)}${homeSign(h.teacher2)}</div><div class="cv-row">${directorSign}</div></div>`
+      : `<div class="cv-signs"><div class="cv-row">${homeSign(h.teacher)}${directorSign}</div></div>`;
     return `
     <section class="page cover">
-      <div style="text-align:right">ปพ.6</div>
-      <img class="emblem" src="${EMBLEM}" alt="" />
-      <div class="title">รายงานผลการพัฒนาคุณภาพผู้เรียนรายบุคคล</div>
-      <div class="subtitle">ระดับประถมศึกษา</div>
-      <div class="title">โรงเรียน${esc(h.schoolName)}</div>
-      <div>ตำบล${esc(h.subDistrict)} อำเภอ${esc(h.district)} จังหวัด${esc(h.province)}</div>
-      <div>สำนักงานเขตพื้นที่การศึกษาประถมศึกษา${esc(h.area)}</div>
-      <div class="subtitle">${cls}</div>
-      <div>${who}</div>
-      <div style="margin-top:18mm">${sign('ครูประจำชั้น', h.teacher)}</div>
-      ${h.teacher2 ? `<div style="margin-top:6mm">${sign('ครูประจำชั้น', h.teacher2)}</div>` : ''}
-      <div style="margin-top:12mm">${sign('', h.director, h.directorPosition)}</div>
+      <div class="cv${h.teacher2 ? ' cv-2t' : ''}">
+        <div class="cv-tag">ปพ.6</div>
+        <img class="emblem" src="${EMBLEM}" alt="" />
+        <div class="cv-title">รายงานผลการพัฒนาคุณภาพผู้เรียนรายบุคคล</div>
+        <div class="cv-level">ระดับประถมศึกษา</div>
+        <div class="cv-school">โรงเรียน${esc(h.schoolName)}</div>
+        <div class="cv-addr">ตำบล${esc(h.subDistrict)} อำเภอ${esc(h.district)} จังหวัด${esc(h.province)}<br/>สำนักงานเขตพื้นที่การศึกษาประถมศึกษา${esc(h.area)}</div>
+        <div class="cv-class">ชั้นประถมศึกษาปีที่ ${gradeNo}<span></span>ปีการศึกษา ${esc(h.year)}</div>
+        <div class="cv-box">
+          <div>ชื่อนักเรียน : <b>${esc(s.name)}</b></div>
+          <div class="cv-two"><span>เลขประจำตัว : <b>${esc(s.studentId)}</b></span><span>เลขที่ : <b>${s.no}</b></span></div>
+        </div>
+        ${coverSigns}
+      </div>
     </section>
     <section class="page">
       <div class="center title">คำชี้แจง</div>
