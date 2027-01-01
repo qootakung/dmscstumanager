@@ -46,7 +46,7 @@ export const PP6_CSS = `
   .page { break-after: page; page-break-after: always; padding: 2mm 10mm 0 20mm; }
   .page:last-child { break-after: auto; page-break-after: auto; }
   .t { margin-top: 3mm; }
-  .t td, .t th { padding: 1px 6px; }
+  .t td, .t th { height: 6.6mm; padding: 0 6px 0.4mm; line-height: 0.8; vertical-align: bottom; }
   .tight .t { margin-top: 2mm; }
   .row { display: flex; justify-content: space-between; gap: 12px; margin-top: 10mm; }
   .tight .row { margin-top: 7mm; }
