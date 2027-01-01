@@ -42,22 +42,18 @@ const noteHtml = (note: string) => {
 };
 
 export const PP6_CSS = `
-  body { padding: 0; font-size: 15pt; line-height: 1.15; }
-  .page { break-after: page; page-break-after: always; padding-top: 2mm; }
+  body { padding: 0; font-size: 16pt; line-height: 1; }
+  .page { break-after: page; page-break-after: always; padding: 2mm 10mm 0 20mm; }
   .page:last-child { break-after: auto; page-break-after: auto; }
-  .t { margin-top: 8px; }
+  .t { margin-top: 3mm; }
   .t td, .t th { padding: 1px 6px; }
-  .tight { font-size: 13.5pt; line-height: 1.05; }
-  .tight .t { margin-top: 5px; }
-  .tight .row { margin-top: 10px; }
-  .tight .sg { line-height: 1.35; }
-  .tight .comment { min-height: 42px; }
-  .tight .line { height: 20px; }
-  .row { display: flex; justify-content: space-between; gap: 12px; margin-top: 26px; }
-  .sg { flex: 1; text-align: center; line-height: 1.6; }
-  .line { border-bottom: 1px dotted #000; height: 26px; }
+  .tight .t { margin-top: 2mm; }
+  .row { display: flex; justify-content: space-between; gap: 12px; margin-top: 10mm; }
+  .tight .row { margin-top: 7mm; }
+  .sg { flex: 1; text-align: center; line-height: 1; }
+  .line { border-bottom: 1px dotted #000; height: 7mm; }
   .cover { text-align: center; color: #000; }
-  .cv { position: relative; max-width: 170mm; height: 271mm; margin: 0 auto; display: flex; flex-direction: column; align-items: center; border: 2px solid #1b2a4a; padding: 11mm 7mm 13mm; line-height: 1.25; }
+  .cv { position: relative; max-width: 160mm; height: 271mm; margin: 0 auto; display: flex; flex-direction: column; align-items: center; border: 2px solid #1b2a4a; padding: 11mm 7mm 13mm; line-height: 1.25; }
   .cv::before { content: ''; position: absolute; inset: 1mm; border: 1px solid #1b2a4a; }
   .cv-tag { align-self: flex-end; margin-right: 5mm; border: 1px solid #1b2a4a; padding: 1.5mm 6mm; font-size: 22pt; font-weight: bold; }
   .emblem { height: 35mm; margin: 4mm 0 5mm; }
@@ -82,16 +78,16 @@ export const PP6_CSS = `
   .cv-2t .cv-class { margin-top: 4mm; padding: 2mm 0; }
   .cv-2t .cv-box { margin-top: 4mm; }
   .cv-2t .cv-box > div { padding: 2mm 5mm; }
-  @media screen and (max-width: 600px) { .page.guide { padding: 4mm 0; } .page.guide p { text-indent: 8mm; } .page.guide ol { padding-left: 7mm; } .page.guide .scale { grid-template-columns: 1fr; } .cv { height: auto; padding: 6mm 3mm; } .cv-title { font-size: 21pt; } .cv-school { font-size: 20pt; } .cv-signs { font-size: 12pt; margin-top: 10mm; } }
-  /* หน้าคำชี้แจง: เผื่อขอบเข้าเล่ม (รวมขอบกระดาษ ซ้าย 3 ซม. ขวา 2 ซม. บน 2.5 ซม.) ระยะบรรทัด 1 */
-  .guide { padding: 15mm 10mm 0 20mm; font-size: 16pt; line-height: 1; }
+  @media screen and (max-width: 600px) { .page { padding-left: 0; padding-right: 0; } .page.guide { padding-top: 4mm; } .page.guide p { text-indent: 8mm; } .page.guide ol { padding-left: 7mm; } .page.guide .scale { grid-template-columns: 1fr; } .cv { height: auto; padding: 6mm 3mm; } .cv-title { font-size: 21pt; } .cv-school { font-size: 20pt; } .cv-signs { font-size: 12pt; margin-top: 10mm; } }
+  /* หน้าคำชี้แจง: เผื่อขอบเข้าเล่ม (รวมขอบกระดาษ บน 2.5 ซม.; ซ้าย 3 ซม. ขวา 2 ซม. ตั้งไว้ที่ .page ทุกหน้า) ระยะบรรทัด 1 */
+  .guide { padding-top: 15mm; font-size: 16pt; line-height: 1; }
   .guide-title { font-size: 20pt; font-weight: bold; margin-bottom: 8mm; }
   .guide p { text-indent: 2cm; margin: 0 0 5mm; }
   .guide ol { margin: 0; padding-left: 2.55cm; }
   .guide li { margin-bottom: 4mm; padding-left: 1.5mm; }
   .guide .scale { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5mm 6mm; margin: 2mm 0 0 4mm; }
   .guide .scale b { display: inline-block; width: 8mm; font-weight: normal; }
-  .comment { white-space: pre-wrap; border: 1px solid #000; min-height: 70px; padding: 4px 8px; margin-top: 4px; }
+  .comment { white-space: pre-wrap; border: 1px solid #000; min-height: 14mm; padding: 4px 8px; margin-top: 4px; }
 `;
 
 export const buildPP6Html = (h: PP6Header, students: PP6Student[], comments: Record<string, string>): string => {
