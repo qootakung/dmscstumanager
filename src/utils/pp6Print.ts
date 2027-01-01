@@ -27,6 +27,20 @@ const NOTES = [
   'กิจกรรมพัฒนาผู้เรียนต้องเข้าร่วมไม่น้อยกว่าร้อยละ 80 และผ่านการทำกิจกรรม หากไม่ผ่านต้องซ่อมเสริม',
 ];
 
+// กันไม่ให้คำประสมและวลีสั้น ๆ ถูกตัดคนละบรรทัด
+const keep = (t: string) => `<span style="white-space:nowrap">${t}</span>`;
+const keepPhrases = (t: string) => t.replace(
+  /ผู้ปกครอง|ผู้เรียน|ดีเยี่ยม|ไม่ผ่าน|ครูประจำชั้น|เกิน 3 วัน|4 ระดับ|ร้อยละ 80/g, keep);
+
+// ข้อระดับผลการเรียน จัดเป็นตาราง 2 คอลัมน์ให้อ่านง่าย (ข้อความมาจาก NOTES เดิม)
+const noteHtml = (note: string) => {
+  const m = /^(.*?): (.+)$/.exec(note);
+  const grades = m ? m[2].split(', ') : [];
+  if (!m || grades.length !== 8) return keepPhrases(note);
+  const cell = (g: string) => (g ? `<span>${g.replace(/^(\S+) /, '<b>$1</b>')}</span>` : '');
+  return `${m[1]}<div class="scale">${grades.slice(0, 4).map((g, i) => cell(g) + cell(grades[i + 4])).join('')}</div>`;
+};
+
 export const PP6_CSS = `
   body { padding: 0; font-size: 15pt; line-height: 1.15; }
   .page { break-after: page; page-break-after: always; padding-top: 2mm; }
@@ -68,7 +82,15 @@ export const PP6_CSS = `
   .cv-2t .cv-class { margin-top: 4mm; padding: 2mm 0; }
   .cv-2t .cv-box { margin-top: 4mm; }
   .cv-2t .cv-box > div { padding: 2mm 5mm; }
-  @media screen and (max-width: 600px) { .cv { height: auto; padding: 6mm 3mm; } .cv-title { font-size: 21pt; } .cv-school { font-size: 20pt; } .cv-signs { font-size: 12pt; margin-top: 10mm; } }
+  @media screen and (max-width: 600px) { .page.guide { padding: 4mm 0; } .page.guide p { text-indent: 8mm; } .page.guide ol { padding-left: 7mm; } .page.guide .scale { grid-template-columns: 1fr; } .cv { height: auto; padding: 6mm 3mm; } .cv-title { font-size: 21pt; } .cv-school { font-size: 20pt; } .cv-signs { font-size: 12pt; margin-top: 10mm; } }
+  /* หน้าคำชี้แจง: เผื่อขอบเข้าเล่ม (รวมขอบกระดาษ ซ้าย 3 ซม. ขวา 2 ซม. บน 2.5 ซม.) ระยะบรรทัด 1 */
+  .guide { padding: 15mm 10mm 0 20mm; font-size: 16pt; line-height: 1; }
+  .guide-title { font-size: 20pt; font-weight: bold; margin-bottom: 8mm; }
+  .guide p { text-indent: 2cm; margin: 0 0 5mm; }
+  .guide ol { margin: 0; padding-left: 2.55cm; }
+  .guide li { margin-bottom: 4mm; padding-left: 1.5mm; }
+  .guide .scale { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5mm 6mm; margin: 2mm 0 0 4mm; }
+  .guide .scale b { display: inline-block; width: 8mm; font-weight: normal; }
   .comment { white-space: pre-wrap; border: 1px solid #000; min-height: 70px; padding: 4px 8px; margin-top: 4px; }
 `;
 
@@ -115,10 +137,10 @@ export const buildPP6Html = (h: PP6Header, students: PP6Student[], comments: Rec
         ${coverSigns}
       </div>
     </section>
-    <section class="page">
-      <div class="center title">คำชี้แจง</div>
-      <p>รายงานผลการพัฒนาคุณภาพผู้เรียนรายบุคคล (ปพ.6) ใช้สื่อสารระหว่างสถานศึกษากับผู้ปกครอง ให้รับทราบและเข้าใจตัวผู้เรียนร่วมกัน</p>
-      <ol>${NOTES.map(n => `<li style="margin-bottom:8px">${n}</li>`).join('')}</ol>
+    <section class="page guide">
+      <div class="center guide-title">คำชี้แจง</div>
+      <p>${keepPhrases('รายงานผลการพัฒนาคุณภาพผู้เรียนรายบุคคล (ปพ.6) ใช้สื่อสารระหว่างสถานศึกษากับผู้ปกครอง ให้รับทราบและเข้าใจตัวผู้เรียนร่วมกัน')}</p>
+      <ol>${NOTES.map(n => `<li>${noteHtml(n)}</li>`).join('')}</ol>
     </section>
     <section class="page">
       ${head('รายงานผลการพัฒนาคุณภาพผู้เรียนรายบุคคล')}
