@@ -7,6 +7,7 @@ import { ArrowLeft, Printer, FileText, Save } from 'lucide-react';
 import { getStudents } from '@/utils/studentStorage';
 import { sortStudents, getBasicInfo } from '@/utils/pp5GradeCalc';
 import { openPrintWindow } from '@/utils/pp5Print';
+import { pp5CoverHtml, PP5_COVER_CSS } from '@/utils/pp5CoverHtml';
 import { toast } from 'sonner';
 
 interface Props {
@@ -91,36 +92,19 @@ const PP5Cover: React.FC<Props> = ({ selectedGrade, selectedSemester, selectedAc
   const set = (k: keyof CoverData, v: string) => setData(prev => ({ ...prev, [k]: v }));
   const handleSave = () => { localStorage.setItem(storageKey, JSON.stringify(data)); toast.success('บันทึกหน้าปกเรียบร้อย'); };
 
-  const coverHtml = () => `
-    <div style="text-align:center;padding-top:22mm;line-height:1.9">
-      <div style="font-size:30pt;font-weight:bold">ปพ.5</div>
-      <div style="font-size:24pt;font-weight:bold;margin-top:6mm">${data.documentName}</div>
-      <div style="font-size:22pt;margin-top:4mm">ชั้นประถมศึกษาปีที่ ${selectedGrade.replace('ป.', '')}</div>
-      <div style="font-size:20pt">ปีการศึกษา ${selectedAcademicYear}</div>
-      <div style="font-size:18pt;margin-top:3mm">จำนวนนักเรียน ${studentCount.total} คน (ชาย ${studentCount.male} คน หญิง ${studentCount.female} คน)</div>
-      <div style="font-size:22pt;margin-top:16mm">โรงเรียน${data.schoolName}</div>
-      <div style="font-size:18pt">ตำบล${data.subDistrict} อำเภอ${data.district} จังหวัด${data.province}</div>
-      <div style="font-size:18pt">${data.area}</div>
-      <div style="font-size:18pt;margin-top:14mm">ครูประจำชั้น</div>
-      <div style="font-size:18pt">${data.teacher1 || '.....................................................'}</div>
-      ${data.teacher2 ? `<div style="font-size:18pt">${data.teacher2}</div>` : ''}
-      <div style="margin-top:18mm;display:flex;justify-content:space-around;font-size:17pt;line-height:1.8">
-        <div>
-          ลงชื่อ .............................................<br/>
-          ( ${data.academicHead || '.............................................'} )<br/>
-          หัวหน้าฝ่ายวิชาการ
-        </div>
-        <div>
-          ลงชื่อ .............................................<br/>
-          ( ${data.administratorName || '.............................................'} )<br/>
-          ${data.administratorPosition}
-        </div>
-      </div>
-    </div>`;
+  const coverHtml = () => pp5CoverHtml({
+    documentName: data.documentName,
+    grade: selectedGrade, year: selectedAcademicYear,
+    ...studentCount,
+    teachers: [data.teacher1, data.teacher2],
+    schoolName: data.schoolName, subDistrict: data.subDistrict || 'บ้านปวง', district: data.district,
+    province: data.province, area: data.area,
+    academicHead: data.academicHead, director: data.administratorName, directorPosition: data.administratorPosition,
+  });
 
   const handlePrint = () => {
     handleSave();
-    if (!openPrintWindow(`หน้าปก ปพ.5 ${selectedGrade}`, coverHtml(), 'portrait')) {
+    if (!openPrintWindow(`หน้าปก ปพ.5 ${selectedGrade}`, coverHtml(), 'portrait', PP5_COVER_CSS)) {
       toast.error('กรุณาอนุญาต pop-ups เพื่อพิมพ์');
     }
   };
@@ -176,10 +160,14 @@ const PP5Cover: React.FC<Props> = ({ selectedGrade, selectedSemester, selectedAc
         <Card>
           <CardHeader className="pb-2"><CardTitle className="text-base">ตัวอย่างหน้าปก</CardTitle></CardHeader>
           <CardContent>
-            <div
-              className="border rounded bg-white p-4 text-center"
-              style={{ fontFamily: "'TH SarabunPSK','Sarabun',sans-serif", aspectRatio: '1 / 1.414', overflow: 'hidden' }}
-              dangerouslySetInnerHTML={{ __html: coverHtml() }}
+            <iframe
+              title="ตัวอย่างหน้าปก ปพ.5"
+              sandbox=""
+              className="w-full h-[640px] border rounded bg-white"
+              srcDoc={`<!DOCTYPE html><meta charset="utf-8"><style>
+                body{font-family:'TH SarabunPSK','Sarabun',sans-serif;margin:8px;zoom:.6}
+                @media (max-width:420px){body{zoom:.45}}
+                ${PP5_COVER_CSS}</style><body>${coverHtml()}`}
             />
           </CardContent>
         </Card>

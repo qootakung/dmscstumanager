@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { pp5CoverHtml, PP5_COVER_CSS } from '@/utils/pp5CoverHtml';
 import { EMBLEM } from '@/utils/emblem';
 import { formatThaiDate } from './ThaiDatePicker';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -200,29 +201,20 @@ const PP5PrintCenter: React.FC<Props> = ({ selectedGrade, selectedSemester, sele
     const percent = (n: number, total: number) => (total ? ((n / total) * 100).toFixed(2) : '0.00');
 
     if (selected.includes('cover')) {
-      pages.push(`<div class="cover">
-        <div class="pp5no">ปพ.5</div>
-        <div class="center" style="padding-top:6mm">
-          <img class="emblem" src="${EMBLEM}" alt="" style="height:28mm" />
-          <div style="font-size:24pt;font-weight:bold;margin-top:6mm">แบบบันทึกผลการพัฒนาคุณภาพผู้เรียน</div>
-          <div style="font-size:20pt;font-weight:bold">ชั้นประถมศึกษาปีที่ ${gradeNum}</div>
-          <div style="font-size:20pt;font-weight:bold">ปีการศึกษา ${selectedAcademicYear}</div>
-          <div style="font-size:18pt;margin-top:5mm">โรงเรียน${schoolName}</div>
-          ${info?.educationQualityCenter ? `<div style="font-size:18pt">ศูนย์พัฒนาคุณภาพการศึกษา${info.educationQualityCenter}</div>` : ''}
-          <div style="font-size:18pt">สำนักงานเขตพื้นที่การศึกษาประถมศึกษา ${info?.primaryEducationArea || 'ลำพูน เขต 2'}</div>
-        </div>
-        <div class="count" style="margin-top:12mm">
-          ${frow(field('จำนวนนักเรียนทั้งหมด', students.length), '<span class="fl">คน</span>')}
-          ${['จำนวนนักเรียนที่ผ่านเกณฑ์', 'จำนวนนักเรียนที่ไม่ผ่านเกณฑ์', 'จำนวนนักเรียนที่จำหน่าย', 'จำนวนนักเรียนย้ายสถานศึกษา']
-            .map(label => frow(field(label), '<span class="fl">คน</span>')).join('')}
-        </div>
-        <div class="sg-col" style="margin-top:12mm">
-          ${signHome()}
-          ${signLine('ฝ่ายวัดผลประเมินผล', assessor)}
-          ${signLine('หัวหน้าฝ่ายวิชาการ', info?.academicHead)}
-          ${signLine('ผู้อนุมัติผลการเรียน', director)}
-          <div class="sg sg-date"><div>ผู้อำนวยการโรงเรียน${schoolName}</div><div>${approvalDateText}</div></div>
-        </div></div>`);
+      pages.push(pp5CoverHtml({
+        documentName: coverData?.documentName,
+        grade: selectedGrade, year: selectedAcademicYear,
+        total: students.length,
+        male: students.filter(s => (s.gender || '').startsWith('ช')).length,
+        female: students.filter(s => (s.gender || '').startsWith('ห') || (s.gender || '').startsWith('ญ')).length,
+        teachers: homeTeachers, schoolName,
+        subDistrict: info?.subDistrict || coverData?.subDistrict || 'บ้านปวง',
+        district: info?.district || coverData?.district || 'ทุ่งหัวช้าง',
+        province: info?.province || coverData?.province || 'ลำพูน',
+        area: info?.primaryEducationArea || coverData?.area || 'ลำพูน เขต 2',
+        academicHead: info?.academicHead || coverData?.academicHead || '',
+        director,
+      }));
     }
 
     if (selected.includes('front')) {
@@ -575,7 +567,7 @@ const PP5PrintCenter: React.FC<Props> = ({ selectedGrade, selectedSemester, sele
 
     if (selected.includes('activityForms')) {
       // ตารางเช็คเวลาเข้าร่วมรายชั่วโมงแบบต้นแบบ กิจกรรมละ 1 หน้า A4 แนวนอน
-      const rowMm = Math.min(6.2, 132 / Math.max(students.length, 20));
+      const rowMm = Math.min(6.2, 112 / Math.max(students.length, 20));
       const rowPt = Math.min(15, Math.floor(rowMm * 2.6 * 2) / 2);
       ACTIVITY_DEFS.filter(a => !only.activity || a.key === only.activity).forEach(a => {
         const hours = Array.from({ length: a.hours }, (_, i) => i);
@@ -771,7 +763,8 @@ const PP5PrintCenter: React.FC<Props> = ({ selectedGrade, selectedSemester, sele
       .sign-bottom { display: flex; justify-content: space-around; margin-top: auto; padding-top: 7mm; }
       .info-table { margin-top: 8px; font-size: 16pt; }
       .info-table th, .info-table td { padding: 1px 6px; height: 7mm; }
-      .nw { white-space: nowrap; }`;
+      .nw { white-space: nowrap; }
+      ${PP5_COVER_CSS}`;
     // ถ้าทุกส่วนเป็นแนวนอน ตั้งกระดาษทั้งเอกสารเป็นแนวนอนด้วย
     const orientation = jobs.every(j => j.ids.every(id => LANDSCAPE_SECTIONS.includes(id))) ? 'landscape' : 'portrait';
     if (!openPrintWindow(title, html, orientation, css)) {

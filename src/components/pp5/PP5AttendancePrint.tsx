@@ -6,7 +6,7 @@ import type { Student } from '@/types/student';
 // เกิน 32 คนจึงขึ้นหน้า 2
 const BLANK_TARGET = 25;
 const MAX_ONE_PAGE = 32;
-const BODY_MM = 154;
+const BODY_MM = 136;
 
 interface DayColumn {
   day: number;

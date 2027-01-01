@@ -299,7 +299,7 @@ const ElectiveScoreEntry: React.FC<ElectiveScoreEntryProps> = ({
       const showSummary = isLastPage;
 
       pagesHtml += `
-        <div style="page-break-before:${pageIdx > 0 ? 'always' : 'auto'}; padding:1cm;">
+        <div style="page-break-before:${pageIdx > 0 ? 'always' : 'auto'};">
           <div style="text-align:center; margin-bottom:10px;">
             <div style="font-size:16pt; font-weight:bold;">แบบประเมินนักเรียนตามผลการเรียนรู้ สาระการเรียนรู้${subjectName}</div>
             <div style="font-size:14pt;">ชั้น${gradeLabel} ปีการศึกษา ${selectedAcademicYear}</div>
@@ -376,7 +376,7 @@ const ElectiveScoreEntry: React.FC<ElectiveScoreEntryProps> = ({
 
     // Page: Semester report (แบบรายงานผลการเรียนภาคเรียนที่)
     pagesHtml += `
-      <div style="page-break-before:always; padding:1cm;">
+      <div style="page-break-before:always;">
         <div style="text-align:center; margin-bottom:10px;">
           <div style="font-size:16pt; font-weight:bold;">แบบรายงานผลการเรียนประจำปีการศึกษา ${selectedAcademicYear} สาระการเรียนรู้${subjectName}</div>
           <div style="font-size:14pt;">ชั้น${gradeLabel} ปีการศึกษา ${selectedAcademicYear}</div>
@@ -419,7 +419,7 @@ const ElectiveScoreEntry: React.FC<ElectiveScoreEntryProps> = ({
       <html><head>
         <title>${subjectName} - ป.${gradeNum}</title>
         <style>
-          @page { size: A4 portrait; margin: 0; }
+          @page { size: A4 portrait; margin: 10mm; }
           body { font-family: 'TH SarabunPSK', 'TH Sarabun New', sans-serif; margin: 0; }
           @media print { .no-print { display: none; } }
         </style>
