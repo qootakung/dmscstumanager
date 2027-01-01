@@ -1,4 +1,5 @@
 import type { PP6Student, PP6Assessment } from '@/utils/pp6Report';
+import { EMBLEM } from '@/utils/emblem';
 
 export interface PP6Header {
   schoolName: string; subDistrict: string; district: string; province: string; area: string;
@@ -28,7 +29,7 @@ const NOTES = [
 
 export const PP6_CSS = `
   body { padding: 0; font-size: 15pt; line-height: 1.15; }
-  .page { break-after: page; page-break-after: always; }
+  .page { break-after: page; page-break-after: always; padding-top: 2mm; }
   .page:last-child { break-after: auto; page-break-after: auto; }
   .t { margin-top: 8px; }
   .t td, .t th { padding: 1px 6px; }
@@ -41,7 +42,8 @@ export const PP6_CSS = `
   .row { display: flex; justify-content: space-between; gap: 12px; margin-top: 26px; }
   .sg { flex: 1; text-align: center; line-height: 1.6; }
   .line { border-bottom: 1px dotted #000; height: 26px; }
-  .cover { text-align: center; line-height: 1.9; padding-top: 14mm; }
+  .cover { text-align: center; line-height: 1.9; padding-top: 4mm; }
+  .emblem { display: block; height: 28mm; margin: 0 auto 4mm; }
   .comment { white-space: pre-wrap; border: 1px solid #000; min-height: 70px; padding: 4px 8px; margin-top: 4px; }
 `;
 
@@ -68,6 +70,7 @@ export const buildPP6Html = (h: PP6Header, students: PP6Student[], comments: Rec
     return `
     <section class="page cover">
       <div style="text-align:right">ปพ.6</div>
+      <img class="emblem" src="${EMBLEM}" alt="" />
       <div class="title">รายงานผลการพัฒนาคุณภาพผู้เรียนรายบุคคล</div>
       <div class="subtitle">ระดับประถมศึกษา</div>
       <div class="title">โรงเรียน${esc(h.schoolName)}</div>
