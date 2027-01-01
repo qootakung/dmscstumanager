@@ -43,7 +43,7 @@ const noteHtml = (note: string) => {
 
 export const PP6_CSS = `
   body { padding: 0; font-size: 16pt; line-height: 1; }
-  .page { break-after: page; page-break-after: always; padding: 2mm 10mm 0 20mm; }
+  .page { break-after: page; page-break-after: always; padding-top: 2mm; }
   .page:last-child { break-after: auto; page-break-after: auto; }
   .t { margin-top: 3mm; }
   .t td, .t th { height: 6.6mm; padding: 0 6px 0.4mm; line-height: 0.8; vertical-align: bottom; }
@@ -53,7 +53,7 @@ export const PP6_CSS = `
   .sg { flex: 1; text-align: center; line-height: 1; }
   .line { border-bottom: 1px dotted #000; height: 7mm; }
   .cover { text-align: center; color: #000; }
-  .cv { position: relative; max-width: 160mm; height: 271mm; margin: 0 auto; display: flex; flex-direction: column; align-items: center; border: 2px solid #1b2a4a; padding: 11mm 7mm 13mm; line-height: 1.25; }
+  .cv { position: relative; max-width: 170mm; height: 271mm; margin: 0 auto; display: flex; flex-direction: column; align-items: center; border: 2px solid #1b2a4a; padding: 11mm 7mm 13mm; line-height: 1.25; }
   .cv::before { content: ''; position: absolute; inset: 1mm; border: 1px solid #1b2a4a; }
   .cv-tag { align-self: flex-end; margin-right: 5mm; border: 1px solid #1b2a4a; padding: 1.5mm 6mm; font-size: 22pt; font-weight: bold; }
   .emblem { height: 35mm; margin: 4mm 0 5mm; }
@@ -78,8 +78,8 @@ export const PP6_CSS = `
   .cv-2t .cv-class { margin-top: 4mm; padding: 2mm 0; }
   .cv-2t .cv-box { margin-top: 4mm; }
   .cv-2t .cv-box > div { padding: 2mm 5mm; }
-  @media screen and (max-width: 600px) { .page { padding-left: 0; padding-right: 0; } .page.guide { padding-top: 4mm; } .page.guide p { text-indent: 8mm; } .page.guide ol { padding-left: 7mm; } .page.guide .scale { grid-template-columns: 1fr; } .cv { height: auto; padding: 6mm 3mm; } .cv-title { font-size: 21pt; } .cv-school { font-size: 20pt; } .cv-signs { font-size: 12pt; margin-top: 10mm; } }
-  /* หน้าคำชี้แจง: เผื่อขอบเข้าเล่ม (รวมขอบกระดาษ บน 2.5 ซม.; ซ้าย 3 ซม. ขวา 2 ซม. ตั้งไว้ที่ .page ทุกหน้า) ระยะบรรทัด 1 */
+  @media screen and (max-width: 600px) { .page.guide { padding-top: 4mm; } .page.guide p { text-indent: 8mm; } .page.guide ol { padding-left: 7mm; } .page.guide .scale { grid-template-columns: 1fr; } .cv { height: auto; padding: 6mm 3mm; } .cv-title { font-size: 21pt; } .cv-school { font-size: 20pt; } .cv-signs { font-size: 12pt; margin-top: 10mm; } }
+  /* หน้าคำชี้แจง: เผื่อขอบเข้าเล่ม (รวมขอบกระดาษ บน 2.5 ซม.; ซ้าย/ขวาตั้งรวมไว้ใน bindingMargin.ts) ระยะบรรทัด 1 */
   .guide { padding-top: 15mm; font-size: 16pt; line-height: 1; }
   .guide-title { font-size: 20pt; font-weight: bold; margin-bottom: 8mm; }
   .guide p { text-indent: 2cm; margin: 0 0 5mm; }

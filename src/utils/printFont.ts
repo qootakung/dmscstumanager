@@ -1,5 +1,6 @@
 // ทุกการพิมพ์ในระบบใช้ TH Sarabun PSK ที่ฝังไว้ใน public/fonts (ไม่พึ่งฟอนต์ในเครื่อง)
 // เปลี่ยนเฉพาะชนิดฟอนต์ ขนาดตัวอักษรยังเป็นของแต่ละแบบฟอร์ม
+import { applyBindingMargins, bindingMarginsOn } from '@/utils/bindingMargin';
 const FAMILY = 'DMSCPrintPSK';
 const STYLE_ID = 'dmsc-print-font';
 // หน้าต่างพิมพ์บางอันคัดลอก style จากหน้าหลักไปด้วย จึงต้องใช้ id คนละตัว
@@ -54,6 +55,9 @@ const isMobile = () =>
 
 // หน้าต่างพิมพ์ที่เปิดใหม่ไม่ได้รับ CSS จากหน้าหลัก จึงต้องใส่ฟอนต์ให้เอง
 const preparePopup = (win: Window) => {
+  // จำค่าตอนเปิดหน้าต่าง เผื่อผู้ใช้เปลี่ยนเมนูก่อนกล่องพิมพ์ขึ้น
+  const binding = bindingMarginsOn();
+  let bound = false;
   const doc = win.document;
   const nativeClose = doc.close.bind(doc);
   const nativePrint = win.print.bind(win);
@@ -79,6 +83,7 @@ const preparePopup = (win: Window) => {
       if (!isMobile()) {
         win.addEventListener('afterprint', () => setTimeout(nativeWinClose, 200), { once: true });
       }
+      if (binding && !bound) { applyBindingMargins(win.document); bound = true; }
       nativePrint();
       if (closeRequested) nativeWinClose();
     });
