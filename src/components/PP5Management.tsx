@@ -51,6 +51,7 @@ import FixGrades from './pp5/FixGrades';
 import PP5Cover from './pp5/PP5Cover';
 import PP5PrintCenter from './pp5/PP5PrintCenter';
 import PP6Report from './pp5/PP6Report';
+import { setBindingMargins } from '@/utils/bindingMargin';
 import PP5Backup from './pp5/PP5Backup';
 import { toast } from 'sonner';
 import PP5CloudGate from './pp5/PP5CloudGate';
@@ -105,6 +106,9 @@ const getCurrentAcademicYear = (): string => {
 const PP5ManagementInner: React.FC<{ initialSection?: string }> = ({ initialSection }) => {
   const [selectedGrade, setSelectedGrade] = useState<string>('ป.1');
   const [selectedSemester] = useState<string>(PP5_YEAR_SEMESTER); // ปพ.5 ทำรายปี ใช้ภาคเรียนที่ 2 เป็นค่าคงที่
+
+  // เอกสารที่พิมพ์จากเมนู ปพ.5 / ปพ.6 เว้นขอบเข้าเล่มทุกใบ
+  useEffect(() => { setBindingMargins(true); return () => setBindingMargins(false); }, []);
 
   // ย้ายข้อมูลที่เคยกรอกไว้ในภาคเรียนที่ 1 มาไว้ที่ภาคเรียนที่ 2 (ครั้งเดียว ไม่ทับของเดิม)
   useEffect(() => {
